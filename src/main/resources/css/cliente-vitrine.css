@@ -1,51 +1,187 @@
-/* Vitrine com cores quentes, cards e contraste legível. */
-.vitrine-page { -fx-background-color: #F8F9FA; }
-.vitrine-header { -fx-padding: 20 28 18 28; -fx-background-color: #F8F9FA; -fx-border-color: transparent transparent #FFB300 transparent; }
-.vitrine-titulo { -fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #212121; }
-.conteudo-vitrine { -fx-padding: 22 20 22 28; }
-.secao-titulo { -fx-font-size: 19px; -fx-font-weight: bold; -fx-text-fill: #212121; }
+/* Vitrine com cores quentes, cards e contraste legível — UI K'Fomi Premium v2.2.0 */
+.vitrine-page { -fx-background-color: #FAF8F5; }
+.vitrine-header { -fx-padding: 24 32 18 32; -fx-background-color: #FAF8F5; -fx-border-color: transparent transparent #FFB300 transparent; -fx-border-width: 0 0 2 0; }
+.vitrine-titulo { -fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #1F2937; -fx-font-family: "System"; }
+.conteudo-vitrine { -fx-padding: 28 24 28 32; }
+.secao-titulo { -fx-font-size: 20px; -fx-font-weight: 700; -fx-text-fill: #1F2937; -fx-padding: 0 0 8 0; }
 .rolagem-transparente { -fx-background-color: transparent; -fx-background: transparent; -fx-padding: 0; }
-.produto-card { -fx-background-color: white; -fx-background-radius: 16; -fx-border-radius: 16; -fx-border-color: #e5e7eb; -fx-padding: 12; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.09), 14, 0.1, 0, 3); }
-.produto-card:hover { -fx-border-color: #d69e87; -fx-effect: dropshadow(gaussian, rgba(100,50,28,0.12), 12, 0.05, 0, 3); }
-.produto-imagem { -fx-background-color: linear-gradient(to bottom right, #F8F9FA, #F8F9FA); -fx-background-radius: 10; }
-.imagem-fallback { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #b66c4e; }
-.produto-nome { -fx-font-size: 16px; -fx-font-weight: bold; }
-.produto-descricao { -fx-text-fill: #77706b; -fx-font-size: 12px; }
-.produto-preco { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #D32F2F; }
-.produto-estrelas { -fx-text-fill: #a66413; -fx-font-size: 12px; -fx-font-weight: bold; }
-.estoque-disponivel { -fx-background-color: #eaf5ea; -fx-text-fill: #28733e; -fx-background-radius: 10; -fx-padding: 3 7; -fx-font-size: 11px; }
-.estoque-esgotado { -fx-background-color: #f5e7e4; -fx-text-fill: #9b4840; -fx-background-radius: 10; -fx-padding: 3 7; -fx-font-size: 11px; }
-.estado-vitrine { -fx-padding: 36; -fx-background-color: white; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: #eee5dd; -fx-text-fill: #716c67; -fx-font-size: 15px; }
-.painel-carrinho { -fx-padding: 22 18; -fx-background-color: white; -fx-border-color: transparent transparent transparent #eee6df; }
-.carrinho-item { -fx-padding: 10 0; -fx-border-color: transparent transparent #f1ece8 transparent; }
-.carrinho-nome { -fx-font-size: 13px; -fx-font-weight: bold; }
-.quantidade-botao { -fx-background-color: #f9ece5; -fx-text-fill: #a43e22; -fx-padding: 3 8; -fx-font-size: 14px; }
-.pedido-card { -fx-padding: 18; -fx-background-color: white; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: #eee5dd; }
-.pedido-titulo { -fx-font-weight: bold; }
-.status-pedido { -fx-font-size: 11px; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 4 8; }
-.status-pendente { -fx-background-color: #fff2cc; -fx-text-fill: #805900; }
-.status-preparando { -fx-background-color: #e7efff; -fx-text-fill: #315c9c; }
-.status-pronto { -fx-background-color: #e5f6f0; -fx-text-fill: #16734d; }
-.status-entregue { -fx-background-color: #e5f4e7; -fx-text-fill: #28703a; }
-.status-cancelado { -fx-background-color: #f8e5e5; -fx-text-fill: #a33e3e; }
+.produto-card { -fx-background-color: #FFFFFF; -fx-background-radius: 18; -fx-border-radius: 18; -fx-border-color: #E5E7EB; -fx-border-width: 1; -fx-padding: 14; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.08), 16, 0.08, 0, 4); -fx-spacing: 10; }
+.produto-card:hover { -fx-border-color: #D32F2F; -fx-effect: dropshadow(gaussian, rgba(211,47,47,0.15), 20, 0.1, 0, 6); }
+.produto-imagem { -fx-background-color: linear-gradient(135deg, #FFF8F0 0%, #FFF0E6 100%); -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: #F0E6DD; -fx-border-width: 1; }
+.imagem-fallback { -fx-font-size: 14px; -fx-font-weight: 700; -fx-text-fill: #D32F2F; }
+.produto-nome { -fx-font-size: 17px; -fx-font-weight: 700; -fx-text-fill: #1F2937; }
+.produto-descricao { -fx-text-fill: #4B5563; -fx-font-size: 13px; -fx-line-height: 1.4; }
+.produto-preco { -fx-font-size: 20px; -fx-font-weight: 800; -fx-text-fill: #D32F2F; }
+.produto-estrelas { -fx-text-fill: #FFB300; -fx-font-size: 13px; -fx-font-weight: 700; }
+.estoque-disponivel { -fx-background-color: #ECFDF5; -fx-text-fill: #065F46; -fx-background-radius: 12; -fx-padding: 4 10; -fx-font-size: 12px; -fx-font-weight: 600; }
+.estoque-esgotado { -fx-background-color: #FEF2F2; -fx-text-fill: #991B1B; -fx-background-radius: 12; -fx-padding: 4 10; -fx-font-size: 12px; -fx-font-weight: 600; }
+.estado-vitrine { -fx-padding: 40; -fx-background-color: #FFFFFF; -fx-background-radius: 16; -fx-border-radius: 16; -fx-border-color: #E5E7EB; -fx-border-width: 1; -fx-text-fill: #4B5563; -fx-font-size: 15px; -fx-alignment: CENTER; }
+.painel-carrinho { -fx-padding: 24 20; -fx-background-color: #FFFFFF; -fx-border-color: transparent transparent transparent #E5E7EB; -fx-border-width: 0 0 0 1; }
+.carrinho-item { -fx-padding: 12 0; -fx-border-color: transparent transparent #F1F0EB transparent; }
+.carrinho-nome { -fx-font-size: 14px; -fx-font-weight: 700; -fx-text-fill: #1F2937; }
+.quantidade-botao { -fx-background-color: #FFF0E6; -fx-text-fill: #D32F2F; -fx-padding: 6 12; -fx-font-size: 16px; -fx-font-weight: 700; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #FFD6A5; -fx-border-width: 1; }
+.quantidade-botao:hover { -fx-background-color: #FFE0B3; }
+.pedido-card { -fx-padding: 20; -fx-background-color: #FFFFFF; -fx-background-radius: 16; -fx-border-radius: 16; -fx-border-color: #E5E7EB; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.06), 12, 0.06, 0, 2); }
+.pedido-titulo { -fx-font-weight: 700; -fx-font-size: 15px; -fx-text-fill: #1F2937; }
+.status-pedido { -fx-font-size: 12px; -fx-font-weight: 700; -fx-background-radius: 12; -fx-padding: 5 12; }
+.status-pendente { -fx-background-color: #FFFBEB; -fx-text-fill: #92400E; }
+.status-preparando { -fx-background-color: #EFF6FF; -fx-text-fill: #1E40AF; }
+.status-pronto { -fx-background-color: #ECFDF5; -fx-text-fill: #065F46; }
+.status-entregue { -fx-background-color: #F0FDF4; -fx-text-fill: #166534; }
+.status-cancelado { -fx-background-color: #FEF2F2; -fx-text-fill: #991B1B; }
 
 .entrega-em-rota, .status-saiu_entrega {
-    -fx-background-color: #e3f4ec;
-    -fx-text-fill: #14563a;
-    -fx-background-radius: 8;
-    -fx-padding: 8 12 8 12;
-    -fx-font-weight: bold;
+    -fx-background-color: #ECFDF5;
+    -fx-text-fill: #065F46;
+    -fx-background-radius: 10;
+    -fx-padding: 10 16 10 16;
+    -fx-font-weight: 700;
+    -fx-border-color: #A7F3D0;
+    -fx-border-width: 1;
 }
 
 .etiqueta-destaque {
-    -fx-background-color: #f9e7ba;
-    -fx-background-radius: 8;
-    -fx-padding: 4 8;
-    -fx-text-fill: #6c3d0c;
-    -fx-font-weight: bold;
+    -fx-background-color: #FFFBEB;
+    -fx-background-radius: 10;
+    -fx-padding: 5 10;
+    -fx-text-fill: #92400E;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
 }
-.categoria-chip { -fx-background-color: #F8F9FA; -fx-text-fill: #212121; -fx-border-color: #FFB300; -fx-background-radius: 20; -fx-border-radius: 20; -fx-padding: 7 14; }
-.categoria-chip-ativa { -fx-background-color: #D32F2F; -fx-border-color: #D32F2F; -fx-text-fill: white; }
-.sacola-flutuante { -fx-background-color: #D32F2F; -fx-text-fill: white; -fx-background-radius: 24; -fx-padding: 12 26; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.25), 14, 0.1, 0, 4); }
-.sacola-flutuante:hover { -fx-background-color: #b71c1c; }
-.checkout-identificacao, .pix-painel { -fx-background-color: #F8F9FA; -fx-background-radius: 20; -fx-border-color: #FFB300; -fx-border-radius: 20; -fx-padding: 16; }
+.categoria-chip { -fx-background-color: #FAF8F5; -fx-text-fill: #3E2723; -fx-border-color: #FFB300; -fx-background-radius: 22; -fx-border-radius: 22; -fx-padding: 8 16; -fx-font-weight: 600; -fx-font-size: 13px; -fx-border-width: 1.5; }
+.categoria-chip-ativa { -fx-background-color: #D32F2F; -fx-border-color: #D32F2F; -fx-text-fill: #FFFFFF; }
+.sacola-flutuante { -fx-background-color: #D32F2F; -fx-text-fill: #FFFFFF; -fx-background-radius: 28; -fx-padding: 14 30; -fx-effect: dropshadow(gaussian, rgba(211,47,47,0.3), 18, 0.12, 0, 6); -fx-font-weight: 700; -fx-font-size: 14px; }
+.sacola-flutuante:hover { -fx-background-color: #B71C1C; -fx-effect: dropshadow(gaussian, rgba(211,47,47,0.4), 22, 0.15, 0, 8); }
+.checkout-identificacao, .pix-painel { -fx-background-color: #FAF8F5; -fx-background-radius: 22; -fx-border-color: #FFB300; -fx-border-radius: 22; -fx-border-width: 1.5; -fx-padding: 18; }
+
+/* ========== CUPOM CHIPS PREMIUM ========== */
+.cupom-chip {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+    -fx-border-color: #E5E7EB;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.07), 10, 0.06, 0, 2);
+    -fx-cursor: hand;
+    -fx-spacing: 4;
+}
+.cupom-chip:hover {
+    -fx-border-color: #FFB300;
+    -fx-effect: dropshadow(gaussian, rgba(255,179,0,0.2), 14, 0.1, 0, 4);
+    -fx-background-color: #FFFBEB;
+}
+.cupom-chip:pressed {
+    -fx-background-color: #FEF3C7;
+    -fx-border-color: #D32F2F;
+}
+.cupom-chip.cupom-aplicado {
+    -fx-background-color: #ECFDF5;
+    -fx-border-color: #10B981;
+    -fx-border-width: 2;
+    -fx-effect: dropshadow(gaussian, rgba(16,185,129,0.2), 12, 0.1, 0, 3);
+}
+.cupom-codigo {
+    -fx-font-size: 15px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #1F2937;
+    -fx-font-family: "Monospace";
+}
+.cupom-descricao {
+    -fx-font-size: 12px;
+    -fx-text-fill: #4B5563;
+    -fx-font-weight: 500;
+}
+
+/* ========== PREMIUM TYPOGRAPHY & SPACING ========== */
+.field-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #3E2723;
+    -fx-padding: 0 0 4 0;
+}
+.subtitle {
+    -fx-text-fill: #4B5563;
+    -fx-font-size: 14px;
+}
+.text-field, .password-field, .text-area, .combo-box {
+    -fx-background-color: #FAF8F5;
+    -fx-background-radius: 10;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 10;
+    -fx-border-width: 1.5;
+    -fx-padding: 12 14;
+    -fx-prompt-text-fill: #9CA3AF;
+    -fx-font-size: 14px;
+}
+.text-field:focused, .password-field:focused, .text-area:focused, .combo-box:focused {
+    -fx-border-color: #D32F2F;
+    -fx-border-width: 2;
+    -fx-background-color: #FFFFFF;
+}
+.button {
+    -fx-background-radius: 10;
+    -fx-padding: 12 20;
+    -fx-cursor: hand;
+    -fx-font-weight: 700;
+    -fx-font-size: 14px;
+}
+.button-primary {
+    -fx-background-color: linear-gradient(135deg, #D32F2F 0%, #B71C1C 100%);
+    -fx-text-fill: #FFFFFF;
+    -fx-effect: dropshadow(gaussian, rgba(211,47,47,0.25), 10, 0.1, 0, 3);
+}
+.button-primary:hover {
+    -fx-background-color: linear-gradient(135deg, #B71C1C 0%, #991B1B 100%);
+    -fx-effect: dropshadow(gaussian, rgba(211,47,47,0.35), 14, 0.12, 0, 5);
+}
+.button-secondary {
+    -fx-background-color: #FFF0E6;
+    -fx-text-fill: #D32F2F;
+    -fx-border-color: #FFD6A5;
+    -fx-border-width: 1;
+}
+.button-secondary:hover {
+    -fx-background-color: #FFE0B3;
+    -fx-border-color: #FFB300;
+}
+.button-outline {
+    -fx-background-color: transparent;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 10;
+    -fx-border-width: 1.5;
+    -fx-text-fill: #3E2723;
+}
+.button-outline:hover {
+    -fx-background-color: #FAF8F5;
+    -fx-border-color: #D32F2F;
+}
+.check-box {
+    -fx-text-fill: #4B5563;
+}
+.check-box:selected .box {
+    -fx-background-color: #D32F2F;
+    -fx-border-color: #D32F2F;
+}
+.check-box:selected .mark {
+    -fx-background-color: #FFFFFF;
+}
+.separator {
+    -fx-background-color: #E5E7EB;
+}
+.label {
+    -fx-text-fill: #1F2937;
+}
+.radio-button {
+    -fx-text-fill: #3E2723;
+    -fx-font-size: 14px;
+    -fx-font-weight: 500;
+}
+.radio-button:selected .dot {
+    -fx-background-color: #D32F2F;
+}
+.date-picker {
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-border-color: #E5E7EB;
+    -fx-border-width: 1.5;
+}

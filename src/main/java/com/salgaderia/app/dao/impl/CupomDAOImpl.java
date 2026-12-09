@@ -3,7 +3,10 @@ package com.salgaderia.app.dao.impl;
 import com.salgaderia.app.dao.CupomDAO;
 import com.salgaderia.app.service.desconto.Cupom;
 import java.sql.Connection;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public final class CupomDAOImpl implements CupomDAO {
@@ -43,5 +46,29 @@ public final class CupomDAOImpl implements CupomDAO {
         try(var ps=c.prepareStatement("UPDATE cupons SET usado_pedido_id=NULL WHERE usado_pedido_id=?")){
             ps.setLong(1,pedidoId);ps.executeUpdate();
         }
+    }
+    @Override public List<Cupom> listarAtivos(Connection conexao) throws SQLException {
+        String sql = """
+                SELECT codigo,percentual,valor_minimo,beneficio,brinde_descricao,valor_beneficio
+                FROM cupons
+                WHERE ativo=TRUE AND (valido_ate IS NULL OR valido_ate>NOW()) AND usado_pedido_id IS NULL
+                AND usuario_exclusivo_id IS NULL
+                ORDER BY valor_minimo ASC, percentual DESC
+                """;
+        List<Cupom> cupons = new ArrayList<>();
+        try (var ps = conexao.prepareStatement(sql);
+             var rs = ps.executeQuery()) {
+            while (rs.next()) {
+                cupons.add(new Cupom(
+                        rs.getString(1),
+                        rs.getBigDecimal(2),
+                        rs.getBigDecimal(3),
+                        Cupom.Beneficio.valueOf(rs.getString(4)),
+                        rs.getString(5),
+                        rs.getBigDecimal(6)
+                ));
+            }
+        }
+        return cupons;
     }
 }

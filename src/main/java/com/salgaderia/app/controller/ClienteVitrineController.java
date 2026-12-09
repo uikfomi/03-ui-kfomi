@@ -8,7 +8,10 @@ import com.salgaderia.app.model.enums.StatusPedido;
 import com.salgaderia.app.model.enums.TipoEntrega;
 import com.salgaderia.app.model.enums.FormaPagamento;
 import com.salgaderia.app.model.enums.StatusPagamento;
+import com.salgaderia.app.dao.CupomDAO;
+import com.salgaderia.app.dao.impl.CupomDAOImpl;
 import com.salgaderia.app.service.*;
+import com.salgaderia.app.service.desconto.Cupom;
 import com.salgaderia.app.service.impl.*;
 import com.salgaderia.app.service.desconto.ResultadoDesconto;
 import com.salgaderia.app.service.desconto.DescontoCombo;
@@ -16,6 +19,7 @@ import com.salgaderia.app.service.desconto.ContextoDesconto;
 import com.salgaderia.app.service.impl.AutenticacaoServiceImpl;
 import com.salgaderia.app.service.cozinha.EtapaCozinha;
 import com.salgaderia.app.service.pix.PixPagamentoService;
+import com.salgaderia.app.util.ConnectionFactory;
 import com.salgaderia.app.util.Navegacao;
 import com.salgaderia.app.util.FotoAvaliacaoUi;
 import com.salgaderia.app.util.PixPainel;
@@ -27,6 +31,7 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.nio.file.Path;
+import java.sql.SQLException;
 import java.text.NumberFormat;
 import java.text.Normalizer;
 import java.time.LocalDateTime;
@@ -88,6 +93,12 @@ public class ClienteVitrineController implements TelaAutenticada {
     @FXML private DatePicker dataAgendamento;
     @FXML private TextField horaAgendamento;
     @FXML private Button finalizar;
+    @FXML private FlowPane cuponsVitrine;
+    @FXML private FlowPane cuponsCheckout;
+    @FXML private Label mensagemCuponsVitrine;
+    @FXML private Label mensagemCuponsCheckout;
+    private List<com.salgaderia.app.service.desconto.Cupom> cuponsDisponiveis = List.of();
+    private boolean carregandoCupons;
     private final ProdutoEstoqueService produtosService;
     private final PedidoVendaService pedidosService;
     private final AvaliacaoService avaliacoesService;
@@ -248,12 +259,13 @@ public class ClienteVitrineController implements TelaAutenticada {
             raiz.setRight(painelCheckout);
         });
         janela.setMinWidth(600); janela.setMinHeight(500);
+        carregarCuponsDisponiveis();
         janela.show(); janela.centerOnScreen();
     }
     @Override public void definirUsuario(Usuario usuario) {
         if (!(usuario instanceof UsuarioCliente cliente) || !cliente.isAtivo()) throw new SecurityException("Acesso restrito a clientes ativos");
         this.usuario=cliente;saudacao.setText("Olá, "+usuario.getNome()+"!");atualizarIdentificacao();atualizarEndereco();atualizarCarrinho();carregarProdutos();
-        carregarCupons();carregarCarteira();contagemCupons.playFromStart();atualizarLoja();atualizacaoLoja.playFromStart();
+        carregarCupons();carregarCuponsDisponiveis();carregarCarteira();contagemCupons.playFromStart();atualizarLoja();atualizacaoLoja.playFromStart();
     }
     private void atualizarLoja(){
         if (System.nanoTime()-ultimoRelogioCarteira>=30_000_000_000L) carregarCarteira();
@@ -416,6 +428,102 @@ public class ClienteVitrineController implements TelaAutenticada {
         long segundos=Math.max(1,java.time.Duration.between(agora,premio.validoAte()).toSeconds()+1);
         exibir(cupomUrgente,String.format(BR,"⏳ %s expira em %dh %02dmin %02ds · veja em Clube VIP",
                 premio.descricao(),segundos/3600,(segundos/60)%60,segundos%60));
+    }
+    private void carregarCuponsDisponiveis() {
+        if (carregandoCupons) return;
+        carregandoCupons = true;
+        Task<List<Cupom>> tarefa = new Task<>() {
+            @Override protected List<Cupom> call() {
+                try (var conexao = ConnectionFactory.getConnection()) {
+                    CupomDAO dao = new CupomDAOImpl();
+                    return dao.listarAtivos(conexao);
+                } catch (SQLException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        };
+        tarefa.setOnSucceeded(e -> {
+            carregandoCupons = false;
+            cuponsDisponiveis = tarefa.getValue();
+            montarCuponsVitrine();
+            montarCuponsCheckout();
+        });
+        tarefa.setOnFailed(e -> {
+            carregandoCupons = false;
+            if (mensagemCuponsVitrine != null) exibir(mensagemCuponsVitrine, "Não foi possível carregar os cupons.");
+            if (mensagemCuponsCheckout != null) exibir(mensagemCuponsCheckout, "Não foi possível carregar os cupons.");
+        });
+        iniciar(tarefa);
+    }
+    private void montarCuponsVitrine() {
+        if (cuponsVitrine == null) return;
+        cuponsVitrine.getChildren().clear();
+        if (cuponsDisponiveis.isEmpty()) {
+            if (mensagemCuponsVitrine != null) exibir(mensagemCuponsVitrine, "Nenhum cupom promocional disponível no momento.");
+            return;
+        }
+        if (mensagemCuponsVitrine != null) ocultar(mensagemCuponsVitrine);
+        for (Cupom cupom : cuponsDisponiveis) {
+            cuponsVitrine.getChildren().add(criarChipCupom(cupom, true));
+        }
+    }
+    private void montarCuponsCheckout() {
+        if (cuponsCheckout == null) return;
+        cuponsCheckout.getChildren().clear();
+        if (cuponsDisponiveis.isEmpty()) {
+            if (mensagemCuponsCheckout != null) exibir(mensagemCuponsCheckout, "Nenhum cupom promocional disponível no momento.");
+            return;
+        }
+        if (mensagemCuponsCheckout != null) ocultar(mensagemCuponsCheckout);
+        for (Cupom cupom : cuponsDisponiveis) {
+            cuponsCheckout.getChildren().add(criarChipCupom(cupom, false));
+        }
+    }
+    private Node criarChipCupom(Cupom cupom, boolean naVitrine) {
+        VBox chip = new VBox(4);
+        chip.getStyleClass().add("cupom-chip");
+        chip.setPadding(new Insets(10, 14, 10, 14));
+        chip.setAlignment(Pos.CENTER_LEFT);
+        chip.setMinWidth(180);
+        chip.setMaxWidth(260);
+        Label codigo = new Label("🎟️ " + cupom.codigo());
+        codigo.getStyleClass().add("cupom-codigo");
+        Label descricao = new Label();
+        if (cupom.beneficio() == Cupom.Beneficio.PERCENTUAL) {
+            descricao.setText(cupom.percentual().stripTrailingZeros().toPlainString() + "% OFF"
+                    + (cupom.minimo().signum() > 0 ? " · mínimo " + moeda(cupom.minimo()) : ""));
+        } else if (cupom.beneficio() == Cupom.Beneficio.FRETE) {
+            descricao.setText("Frete grátis" + (cupom.minimo().signum() > 0 ? " · mínimo " + moeda(cupom.minimo()) : ""));
+        } else if (cupom.beneficio() == Cupom.Beneficio.BRINDE && cupom.brinde() != null) {
+            descricao.setText("Brinde: " + cupom.brinde() + (cupom.minimo().signum() > 0 ? " · mínimo " + moeda(cupom.minimo()) : ""));
+        } else if (cupom.beneficio() == Cupom.Beneficio.PONTOS_DOBRO) {
+            descricao.setText("Pontos em dobro" + (cupom.minimo().signum() > 0 ? " · mínimo " + moeda(cupom.minimo()) : ""));
+        }
+        descricao.getStyleClass().add("cupom-descricao");
+        chip.getChildren().addAll(codigo, descricao);
+        boolean jaAplicado = cupom.codigo().equalsIgnoreCase(this.cupom.getText());
+        if (jaAplicado) chip.getStyleClass().add("cupom-aplicado");
+        chip.setOnMouseClicked(e -> {
+            if (e.getButton() != javafx.scene.input.MouseButton.PRIMARY) return;
+            aplicarCupomComUmClique(cupom);
+        });
+        chip.setOnMouseEntered(e -> chip.setCursor(javafx.scene.Cursor.HAND));
+        chip.setOnMouseExited(e -> chip.setCursor(javafx.scene.Cursor.DEFAULT));
+        return chip;
+    }
+    private void aplicarCupomComUmClique(Cupom cupom) {
+        String codigoAnterior = this.cupom.getText();
+        if (cupom.codigo().equalsIgnoreCase(codigoAnterior)) {
+            this.cupom.clear();
+            atualizarCarrinho();
+            montarCuponsVitrine();
+            montarCuponsCheckout();
+            return;
+        }
+        this.cupom.setText(cupom.codigo());
+        atualizarCarrinho();
+        montarCuponsVitrine();
+        montarCuponsCheckout();
     }
     private void operarClube(Runnable operacao){
         raiz.setDisable(true);

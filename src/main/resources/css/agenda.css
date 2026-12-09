@@ -1,16 +1,24 @@
-/* Complementa global.css apenas na agenda. */
-.agenda-page { -fx-padding: 26 32 28 32; }
-.agenda-heading { -fx-font-size: 27px; -fx-font-weight: bold; }
-.agenda-toolbar { -fx-padding: 20 0 16 0; }
-.agenda-filter { -fx-background-color: #f0ece6; -fx-text-fill: #605b55; -fx-background-radius: 8; -fx-padding: 9 14; -fx-cursor: hand; }
-.agenda-filter:selected { -fx-background-color: #b84d2b; -fx-text-fill: white; }
-.agenda-search { -fx-pref-width: 240; }
-.agenda-list { -fx-background-color: white; -fx-border-color: #e7e0d8; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 5; }
-.agenda-list .list-cell { -fx-padding: 14; -fx-background-color: white; -fx-text-fill: #242422; -fx-border-color: transparent transparent #f0ebe5 transparent; }
-.agenda-list .list-cell:filled:hover { -fx-background-color: #fdf4ef; }
-.agenda-list .list-cell:filled:selected { -fx-background-color: #f9ece5; -fx-text-fill: #78341e; }
-.agenda-form { -fx-background-color: white; -fx-background-radius: 14; -fx-border-color: #e7e0d8; -fx-border-radius: 14; -fx-padding: 22; }
-.agenda-form-title { -fx-font-size: 20px; -fx-font-weight: bold; }
-.agenda-form .combo-box { -fx-background-color: #fbfaf8; -fx-border-color: #e7e0d8; -fx-border-radius: 8; -fx-background-radius: 8; }
-.agenda-empty-icon { -fx-font-size: 30px; -fx-text-fill: #b84d2b; -fx-background-color: #f9ece5; -fx-background-radius: 40; -fx-padding: 10 18; }
-.agenda-status { -fx-text-alignment: center; }
+/* Complementa global.css apenas na agenda — UI K'Fomi Premium v2.2.0 */
+.agenda-page { -fx-padding: 32 36 32 36; -fx-background-color: #FAF8F5; }
+.agenda-heading { -fx-font-size: 30px; -fx-font-weight: 800; -fx-text-fill: #1F2937; }
+.agenda-toolbar { -fx-padding: 24 0 20 0; -fx-spacing: 12; }
+.agenda-filter { -fx-background-color: #FAF8F5; -fx-text-fill: #3E2723; -fx-background-radius: 22; -fx-border-radius: 22; -fx-border-color: #FFB300; -fx-border-width: 1.5; -fx-padding: 10 18; -fx-cursor: hand; -fx-font-weight: 600; -fx-font-size: 13px; }
+.agenda-filter:selected { -fx-background-color: #D32F2F; -fx-border-color: #D32F2F; -fx-text-fill: #FFFFFF; }
+.agenda-search { -fx-pref-width: 280; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #E5E7EB; -fx-border-width: 1.5; -fx-background-color: #FAF8F5; -fx-padding: 10 14; }
+.agenda-search:focused { -fx-border-color: #D32F2F; -fx-border-width: 2; }
+.agenda-list { -fx-background-color: #FFFFFF; -fx-border-color: #E5E7EB; -fx-border-radius: 16; -fx-background-radius: 16; -fx-border-width: 1; -fx-padding: 8; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.05), 12, 0.06, 0, 2); }
+.agenda-list .list-cell { -fx-padding: 16; -fx-background-color: #FFFFFF; -fx-text-fill: #1F2937; -fx-border-color: transparent transparent #F1F0EB transparent; -fx-background-radius: 10; }
+.agenda-list .list-cell:filled:hover { -fx-background-color: #FFF8F0; }
+.agenda-list .list-cell:filled:selected { -fx-background-color: #FFFBEB; -fx-text-fill: #D32F2F; }
+.agenda-form { -fx-background-color: #FFFFFF; -fx-background-radius: 20; -fx-border-color: #E5E7EB; -fx-border-radius: 20; -fx-border-width: 1; -fx-padding: 28; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.07), 16, 0.08, 0, 3); }
+.agenda-form-title { -fx-font-size: 22px; -fx-font-weight: 800; -fx-text-fill: #1F2937; }
+.agenda-form .combo-box { -fx-background-color: #FAF8F5; -fx-border-color: #E5E7EB; -fx-border-radius: 10; -fx-background-radius: 10; -fx-border-width: 1.5; -fx-padding: 10 14; }
+.agenda-form .combo-box:focused { -fx-border-color: #D32F2F; -fx-border-width: 2; }
+.agenda-form .text-field, .agenda-form .text-area { -fx-background-color: #FAF8F5; -fx-border-color: #E5E7EB; -fx-border-radius: 10; -fx-background-radius: 10; -fx-border-width: 1.5; -fx-padding: 12 14; }
+.agenda-form .text-field:focused, .agenda-form .text-area:focused { -fx-border-color: #D32F2F; -fx-border-width: 2; }
+.agenda-empty-icon { -fx-font-size: 36px; -fx-text-fill: #D32F2F; -fx-background-color: #FFF0E6; -fx-background-radius: 50; -fx-padding: 14 22; }
+.agenda-status { -fx-text-alignment: center; -fx-text-fill: #4B5563; }
+
+/* Botões da agenda */
+.agenda-form .button-primary { -fx-background-radius: 10; -fx-padding: 12 24; }
+.agenda-form .button-secondary { -fx-background-radius: 10; -fx-padding: 12 24; }

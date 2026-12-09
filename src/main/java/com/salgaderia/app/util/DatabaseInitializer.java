@@ -74,7 +74,7 @@ public final class DatabaseInitializer {
             if (tabelaVazia(conexao, "conquistas"))
                 sql.executeUpdate("INSERT INTO conquistas(codigo,nome,descricao) VALUES ('PRIMEIRO_PEDIDO','Primeiro Pedido','Concluiu o primeiro pedido.'),('REI_DO_CENTO','Rei do Cento','Recebeu um pedido com pelo menos 100 salgados elegíveis.'),('CLIENTE_FIEL','Cliente Fiel','Recebeu pelo menos três pedidos.')");
             if (tabelaVazia(conexao, "cupons"))
-                sql.executeUpdate("INSERT INTO cupons(codigo,percentual,valor_minimo,ativo) VALUES ('UIKFOMI10',10.00,0.00,TRUE),('FESTA15',15.00,80.00,TRUE)");
+                sql.executeUpdate("INSERT INTO cupons(codigo,percentual,valor_minimo,ativo) VALUES ('UIKFOMI10',10.00,0.00,TRUE),('FESTA15',15.00,80.00,TRUE),('BEMVINDO10',10.00,0.00,TRUE),('IFCE15',15.00,25.00,TRUE)");
             if (tabelaVazia(conexao, "comandas_mesa"))
                 sql.executeUpdate("INSERT INTO comandas_mesa(numero,nome) VALUES (1,'Mesa 01'),(2,'Mesa 02'),(3,'Mesa 03'),(4,'Mesa 04'),(5,'Mesa 05'),(6,'Mesa 06'),(7,'Mesa 07'),(8,'Mesa 08'),(9,'Mesa 09'),(10,'Mesa 10')");
         }

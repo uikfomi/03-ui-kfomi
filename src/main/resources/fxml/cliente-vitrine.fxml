@@ -31,6 +31,9 @@
                 <Button text="Atualizar" onAction="#carregarProdutos" styleClass="button-outline" />
             </HBox>
             <Label fx:id="cupomUrgente" wrapText="true" managed="false" visible="false" styleClass="estado-vitrine" />
+            <Label text="🎟️ Cupons Disponíveis (Clique para Aplicar)" styleClass="secao-titulo" />
+            <Label fx:id="mensagemCuponsVitrine" wrapText="true" styleClass="subtitle" />
+            <FlowPane fx:id="cuponsVitrine" hgap="10" vgap="10" />
         </VBox>
     </top>
     <center>
@@ -123,6 +126,9 @@
             </VBox>
             <Label text="Cupom de desconto" styleClass="field-label" />
             <TextField fx:id="cupom" promptText="Código do cupom (opcional)" />
+            <Label text="🎟️ Cupons Disponíveis (Clique para Aplicar)" styleClass="secao-titulo" />
+            <Label fx:id="mensagemCuponsCheckout" wrapText="true" styleClass="subtitle" />
+            <FlowPane fx:id="cuponsCheckout" hgap="8" vgap="8" />
             <Label fx:id="mensagemDesconto" wrapText="true" styleClass="subtitle" />
             <Label fx:id="mensagemMinimo" wrapText="true" styleClass="estoque-esgotado" managed="false" visible="false" />
             <Label fx:id="mensagemFrete" wrapText="true" styleClass="subtitle" managed="false" visible="false" />

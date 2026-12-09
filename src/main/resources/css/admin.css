@@ -1,48 +1,62 @@
-/* Painel administrativo complementa global.css. */
-.admin-root { -fx-background-color: #FFF8E1; }
-.admin-sidebar { -fx-background-color: #3E2723; -fx-padding: 26 16; }
-.admin-brand { -fx-text-fill: #ffe8dc; -fx-font-weight: bold; -fx-font-size: 15px; }
-.admin-sidebar-caption { -fx-text-fill: #dbc6bb; -fx-font-size: 12px; }
-.admin-menu { -fx-background-color: transparent; -fx-text-fill: #fff4ee; -fx-alignment: CENTER_LEFT; -fx-padding: 12; }
-.admin-menu:hover, .admin-menu:focused { -fx-background-color: #734432; }
-.admin-main { -fx-padding: 26; }
+/* Painel administrativo complementa global.css — UI K'Fomi Premium v2.2.0 */
+.admin-root { -fx-background-color: #FAF8F5; }
+.admin-sidebar { -fx-background-color: linear-gradient(180deg, #3E2723 0%, #2D1B16 100%); -fx-padding: 30 20; }
+.admin-brand { -fx-text-fill: #FFE4D6; -fx-font-weight: 800; -fx-font-size: 16px; -fx-letter-spacing: 1; }
+.admin-sidebar-caption { -fx-text-fill: #D4A894; -fx-font-size: 13px; }
+.admin-menu { -fx-background-color: transparent; -fx-text-fill: #FFF4EE; -fx-alignment: CENTER_LEFT; -fx-padding: 14 16; -fx-background-radius: 10; -fx-font-weight: 600; -fx-font-size: 14px; }
+.admin-menu:hover, .admin-menu:focused { -fx-background-color: rgba(255,179,0,0.15); -fx-text-fill: #FFB300; }
+.admin-main { -fx-padding: 32; }
 .admin-scroll { -fx-background-color: transparent; -fx-background: transparent; }
-.admin-card { -fx-background-color: white; -fx-background-radius: 20; -fx-border-color: #e7e0d8; -fx-border-radius: 20; -fx-padding: 16; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.08), 14, 0.1, 0, 3); }
-.admin-subtitulo { -fx-font-size: 18px; -fx-font-weight: bold; }
-.admin-valor { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #D32F2F; }
-.admin-empty { -fx-background-color: white; -fx-background-radius: 12; -fx-border-color: #e7e0d8; -fx-border-radius: 12; -fx-padding: 32; -fx-text-fill: #77716c; -fx-alignment: center; }
-.admin-produto { -fx-background-color: white; -fx-border-color: #e7e0d8; -fx-border-radius: 10; -fx-background-radius: 10; -fx-text-fill: #302521; -fx-padding: 16; -fx-alignment: CENTER_LEFT; }
-.admin-produto:hover { -fx-border-color: #b84d2b; }
-.table-row-cell.estoque-baixo { -fx-background-color: #fae2df; }
-.table-row-cell.estoque-baixo .text { -fx-fill: #a62f27; }
-.table-row-cell.estoque-baixo:selected { -fx-background-color: #eaa49b; }
+.admin-card { -fx-background-color: #FFFFFF; -fx-background-radius: 20; -fx-border-color: #E5E7EB; -fx-border-radius: 20; -fx-border-width: 1; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.07), 16, 0.08, 0, 3); }
+.admin-card:hover { -fx-border-color: #D32F2F; -fx-effect: dropshadow(gaussian, rgba(211,47,47,0.12), 20, 0.1, 0, 5); }
+.admin-subtitulo { -fx-font-size: 19px; -fx-font-weight: 700; -fx-text-fill: #1F2937; }
+.admin-valor { -fx-font-size: 24px; -fx-font-weight: 800; -fx-text-fill: #D32F2F; }
+.admin-empty { -fx-background-color: #FFFFFF; -fx-background-radius: 16; -fx-border-color: #E5E7EB; -fx-border-radius: 16; -fx-border-width: 1; -fx-padding: 40; -fx-text-fill: #4B5563; -fx-alignment: center; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.05), 12, 0.06, 0, 2); }
+.admin-produto { -fx-background-color: #FFFFFF; -fx-border-color: #E5E7EB; -fx-border-radius: 12; -fx-background-radius: 12; -fx-border-width: 1; -fx-text-fill: #1F2937; -fx-padding: 18; -fx-alignment: CENTER_LEFT; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.04), 8, 0.04, 0, 1); }
+.admin-produto:hover { -fx-border-color: #D32F2F; -fx-effect: dropshadow(gaussian, rgba(211,47,47,0.1), 12, 0.08, 0, 3); }
+.table-row-cell { -fx-background-color: #FFFFFF; }
+.table-row-cell:odd { -fx-background-color: #FAF8F5; }
+.table-row-cell.estoque-baixo { -fx-background-color: #FEF2F2; }
+.table-row-cell.estoque-baixo .text { -fx-fill: #991B1B; -fx-font-weight: 600; }
+.table-row-cell.estoque-baixo:selected { -fx-background-color: #FECACA; }
+.table-row-cell:selected { -fx-background-color: #FFFBEB; }
+.table-view .column-header { -fx-background-color: #FAF8F5; -fx-border-color: transparent transparent #E5E7EB transparent; -fx-border-width: 0 0 1 0; }
+.table-view .column-header .label { -fx-text-fill: #3E2723; -fx-font-weight: 700; -fx-font-size: 13px; }
+.table-view .cell { -fx-text-fill: #1F2937; -fx-font-size: 13px; -fx-padding: 10 12; }
 .admin-notificacao {
-    -fx-background-color: #fff1d6;
-    -fx-text-fill: #7c4200;
-    -fx-padding: 6 12 6 12;
+    -fx-background-color: #FFFBEB;
+    -fx-text-fill: #92400E;
+    -fx-padding: 10 16 10 16;
     -fx-background-radius: 12;
-    -fx-font-weight: bold;
+    -fx-font-weight: 700;
+    -fx-border-color: #FFD6A5;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
 }
-.mesa-livre { -fx-background-color: #d9f4df; -fx-border-color: #3e9855; -fx-text-fill: #205d30; -fx-padding: 20; -fx-background-radius: 10; -fx-border-radius: 10; }
-.mesa-ocupada { -fx-background-color: #fff0d0; -fx-border-color: #bb7020; -fx-text-fill: #713f0a; -fx-padding: 20; -fx-background-radius: 10; -fx-border-radius: 10; }
+.mesa-livre { -fx-background-color: #ECFDF5; -fx-border-color: #A7F3D0; -fx-text-fill: #065F46; -fx-padding: 22; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-width: 1.5; }
+.mesa-ocupada { -fx-background-color: #FFFBEB; -fx-border-color: #FFD6A5; -fx-text-fill: #92400E; -fx-padding: 22; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-width: 1.5; }
 
 .preparo-destaque {
-    -fx-background-color: #fff1cc;
-    -fx-border-color: #b45309;
+    -fx-background-color: #FFFBEB;
+    -fx-border-color: #D32F2F;
     -fx-border-width: 0 0 0 4;
-    -fx-padding: 10 14;
+    -fx-padding: 12 16;
+    -fx-background-radius: 0 8 8 0;
 }
 .preparo-titulo, .preparo-instrucoes {
-    -fx-text-fill: #542709;
-    -fx-font-weight: bold;
+    -fx-text-fill: #1F2937;
+    -fx-font-weight: 700;
 }
 
-.admin-card:atrasado {
-    -fx-background-color: #fff0ef;
-    -fx-border-color: #b91c1c;
+.admin-card.atrasado {
+    -fx-background-color: #FEF2F2;
+    -fx-border-color: #DC2626;
     -fx-border-width: 2;
 }
 .pedido-atraso-titulo {
-    -fx-text-fill: #991b1b;
-    -fx-font-weight: bold;
+    -fx-text-fill: #DC2626;
+    -fx-font-weight: 800;
 }
+
+/* Tabela premium */
+.table-view { -fx-background-color: #FFFFFF; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: #E5E7EB; -fx-border-width: 1; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.05), 12, 0.06, 0, 2); }
