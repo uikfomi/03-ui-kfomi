@@ -21,6 +21,7 @@ public class AvaliacaoServiceImpl implements AvaliacaoService {
     @Override public java.util.Map<Long,java.math.BigDecimal> mediasPorProduto(){return ConnectionFactory.executarEmTransacao(avaliacoes::mediasPorProduto);}
     @Override public java.util.List<AvaliacaoResumo> listar(){return ConnectionFactory.executarEmTransacao(avaliacoes::listar);}
     @Override public java.util.List<AvaliacaoFoto> fotosRecentes(){return ConnectionFactory.executarEmTransacao(avaliacoes::fotosRecentes);}
+    @Override public java.util.List<ComentarioProduto> comentariosDoProduto(long produtoId){ if(produtoId<=0)throw new IllegalArgumentException("Produto inválido"); return ConnectionFactory.executarEmTransacao(c->avaliacoes.comentariosDoProduto(c,produtoId)); }
     @Override public long salvar(Avaliacao a,Path foto){
         Objects.requireNonNull(a);if(a.getId()!=null||a.getUsuario().getId()==null||a.getProduto().getId()==null||a.getRespostaAdmin()!=null||a.getFotoUrl()!=null)throw new IllegalArgumentException("Avaliação inválida");
         long id;

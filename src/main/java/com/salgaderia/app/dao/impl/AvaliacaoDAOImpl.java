@@ -21,6 +21,16 @@ public class AvaliacaoDAOImpl implements AvaliacaoDAO {
             return resultado;
         }
     }
+    @Override public java.util.List<ComentarioProduto> comentariosDoProduto(Connection c,long produtoId) throws SQLException {
+        try(PreparedStatement ps=c.prepareStatement("SELECT nota,comentario,resposta_admin,foto_url FROM avaliacoes WHERE produto_id=? ORDER BY criado_em DESC,id DESC")) {
+            ps.setLong(1,produtoId);
+            try(ResultSet rs=ps.executeQuery()) {
+                var resultado=new java.util.ArrayList<ComentarioProduto>();
+                while(rs.next()) resultado.add(new ComentarioProduto(rs.getInt(1),rs.getString(2),rs.getString(3),rs.getString(4)));
+                return resultado;
+            }
+        }
+    }
     @Override public String bloquearFoto(Connection c,long id) throws SQLException {
         try(PreparedStatement ps=c.prepareStatement("SELECT foto_url FROM avaliacoes WHERE id=? FOR UPDATE")){
             ps.setLong(1,id);try(ResultSet rs=ps.executeQuery()){return rs.next()?rs.getString(1):null;}

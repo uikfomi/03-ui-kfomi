@@ -83,15 +83,8 @@
     <right>
         <ScrollPane fx:id="painelCheckout" prefWidth="315" minWidth="280" hbarPolicy="NEVER" fitToWidth="true" styleClass="rolagem-transparente">
             <content><VBox spacing="12" styleClass="painel-carrinho">
-            <VBox fx:id="identificacaoCheckout" spacing="8" visible="false" managed="false" styleClass="checkout-identificacao">
-                <Label text="1 · Identificação" styleClass="secao-titulo" />
-                <Label text="Como você quer ser chamado?" styleClass="field-label" />
-                <TextField fx:id="apelidoCheckout" promptText="Seu apelido" />
-                <Label text="WhatsApp com DDD" styleClass="field-label" />
-                <TextField fx:id="whatsappCheckout" promptText="(85) 99999-9999" />
-            </VBox>
             <HBox alignment="CENTER_LEFT" spacing="8">
-                <Label text="Seu carrinho" styleClass="secao-titulo" HBox.hgrow="ALWAYS" />
+                <Label text="1 · Resumo dos itens" styleClass="secao-titulo" HBox.hgrow="ALWAYS" />
                 <Label fx:id="contador" styleClass="subtitle" />
             </HBox>
             <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefViewportHeight="140" styleClass="rolagem-transparente">
@@ -100,7 +93,14 @@
             <Label fx:id="saldoResgate" wrapText="true" text="Consultando pontos para resgate…" styleClass="subtitle" />
             <VBox fx:id="sugestaoCarrinho" spacing="5" visible="false" managed="false" />
             <Separator />
-            <Label text="2 · Como deseja receber?" styleClass="field-label" />
+            <VBox fx:id="identificacaoCheckout" spacing="8" visible="false" managed="false" styleClass="checkout-identificacao">
+                <Label text="2 · Identificação" styleClass="secao-titulo" />
+                <Label text="Como você quer ser chamado?" styleClass="field-label" />
+                <TextField fx:id="apelidoCheckout" promptText="Seu apelido" />
+                <Label text="WhatsApp com DDD" styleClass="field-label" />
+                <TextField fx:id="whatsappCheckout" promptText="(85) 99999-9999" />
+            </VBox>
+            <Label text="2 · Identificação e endereço — como deseja receber?" styleClass="field-label" />
             <RadioButton fx:id="retirada" text="Retirada no Balcão" />
             <RadioButton fx:id="entrega" text="Entrega" />
             <RadioButton fx:id="local" text="Consumir no Local" />

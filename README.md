@@ -1,6 +1,6 @@
 # Ui K'Fomi — Salgaderia Pro
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-v2.0.0-8b4513)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-v2.1.0-8b4513)
 ![Java](https://img.shields.io/badge/Java-17%2B-orange)
 ![JavaFX](https://img.shields.io/badge/JavaFX-21-blue)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1)
@@ -51,7 +51,7 @@ divergentes.
 
 - **Autenticação e cadastro público:** em **Criar conta**, clientes informam apenas e-mail e senha. O e-mail normalizado vira o login e o texto antes do `@` vira o apelido inicial. Em **Meu perfil**, é possível personalizar o apelido e informar WhatsApp e endereço após entrar. Endereço é necessário para escolher **Entrega**; contas antigas e administrativas mantêm o login existente. A tela inicial é escolhida conforme o perfil.
 - **Agenda:** clientes e fornecedores, busca, filtros, cadastro, edição e exclusão. Contatos vinculados a outros registros podem ter a exclusão impedida pelo banco.
-- **Vitrine do cliente:** catálogo com status **Disponível** ou **Indisponível no momento**, carrinho, combos, caixas misteriosas e galeria de fotos de avaliações. O checkout aceita entrega, retirada ou consumo no local, pagamento e agendamento opcional. Também é possível repetir o último pedido concluído mediante revalidação da disponibilidade de venda.
+- **Vitrine do cliente:** catálogo em três colunas, sacola em janela modal, comentários e fotos nos cartões, com status **Disponível** ou **Indisponível no momento**, carrinho, combos, caixas misteriosas e galeria de fotos de avaliações. O checkout aceita entrega, retirada ou consumo no local, pagamento e agendamento opcional. Também é possível repetir o último pedido concluído mediante revalidação da disponibilidade de venda.
 - **Termômetro da cozinha:** estados visuais de preparo e estimativa informativa baseada na quantidade de pedidos ativos; pedidos futuros indicam que aguardam o horário agendado.
 - **Administração:** PDV com formas de pagamento e troco, fila de pedidos da vitrine, status e horário da loja, bloqueio rápido de produtos, estoque interno, entrada por fornecedor, perdas, indicadores financeiros, gráficos e moderação de avaliações.
 - **Mesas e comandas:** dez mesas, lançamento de itens sem cliente, divisão igual do saldo e pagamentos parciais por valor ou item; a mesa é liberada quando a conta é quitada.
@@ -80,7 +80,7 @@ divergentes.
 
 - Em **Status da Loja**, o Admin pode editar abertura e fechamento (padrão `08:00–23:00`), ativar/desativar o horário automático e usar **Fechar Loja Agora / Abrir Loja Agora**. Com o automático ativo, a chave manual aberta permite pedidos imediatos somente dentro do expediente. Para abrir fora do horário, desative o automático. A abertura é inclusiva, o fechamento é exclusivo; `18:00–01:00` atravessa a meia-noite.
 - O selo da vitrine consulta o estado a cada cinco segundos. Quando fechada, a loja aceita na vitrine somente encomendas futuras dentro do expediente configurado, mesmo em pausa manual ou com o automático desligado. O serviço revalida a regra no banco ao finalizar; a pausa não desativa o PDV interno.
-- Em **Produtos e estoque**, selecione um produto e use **Bloquear / Liberar Venda**. Estoque zero não esgota o cardápio: produtos liberados são feitos sob demanda. Uma mudança é revalidada antes de finalizar, inclusive para itens que já estejam no carrinho. Para a foto, prefira **Selecionar imagem do computador**.
+- Em **Produtos e estoque**, selecione um produto e use **Bloquear / Liberar Venda**. Estoque zero não esgota o cardápio: produtos liberados são feitos sob demanda. Uma mudança é revalidada antes de finalizar, inclusive para itens que já estejam no carrinho. Para a foto, prefira **📷 Selecionar Foto**.
 
 ### Logística de entrega
 
@@ -104,7 +104,7 @@ divergentes.
 2. **Montar um combo:** escolha um principal, um acompanhamento diferente e uma bebida. São três produtos reais, liberados para venda, com prévia de **10% OFF** no combo. O checkout aplica a regra do maior desconto único.
 3. **Sortear uma caixa:** escolha **R$ 25,00**, **R$ 40,00** ou **R$ 60,00** e, se desejar, exclua categorias e produtos na própria tela. O sorteio usa produtos liberados com preço e custo positivo cadastrados. O valor de catálogo fica entre **100% e 115% do preço fechado**; o custo de produção somado não pode ultrapassar esse preço. A proteção considera o custo cadastrado, não frete, impostos ou despesas externas. Sem combinação válida, ajuste os filtros ou o orçamento. O sistema não troca itens fora dos filtros e essas exclusões não garantem ausência de ingredientes ou contato cruzado.
 4. **Revalidar antes de cobrar:** os itens da caixa ficam ocultos até a entrega; disponibilidade, preço, custo e exclusões são conferidos novamente ao fechar o pedido. **Pedir o de Sempre** revalida escolhas atuais. Caixas e combos de formatos antigos permanecem no histórico, mas precisam ser remontados nas opções atuais para nova compra.
-5. **Avaliar com foto:** em **Meus Pedidos**, abra um pedido entregue e avalie um produto. A imagem opcional (JPEG ou PNG, até 8 MB e 12 megapixels) passa por validação e é armazenada como PNG sem metadados. Até 12 fotos recentes aparecem na galeria sem o nome do cliente; o Admin vê a miniatura na moderação e, ao excluir a avaliação, remove a cópia local. Veja [como guardar os arquivos](uploads/README.md).
+5. **Avaliar com foto:** na vitrine, use **Comentar** ou **Foto** no cartão, ou em **Meus Pedidos** avalie um produto entregue. A avaliação continua sujeita à confirmação de entrega. A imagem opcional (JPEG ou PNG, até 8 MB e 12 megapixels) passa por validação e é armazenada como PNG sem metadados. Até 12 fotos recentes aparecem na galeria sem o nome do cliente; o Admin vê a miniatura na moderação e, ao excluir a avaliação, remove a cópia local. Veja [como guardar os arquivos](uploads/README.md).
 
 ### Clube VIP, conquistas e roleta
 

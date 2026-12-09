@@ -477,7 +477,7 @@ public class AdminDashboardController implements TelaAutenticada {
         TextField preco=campo(atual==null?"":atual.getPrecoVenda().toPlainString(),"Preço de venda");TextField custo=campo(atual==null?"":atual.getCustoProducao().toPlainString(),"Custo de produção");
         TextField minimo=campo(atual==null?"0":atual.getEstoqueMinimo().toPlainString(),"Estoque mínimo");TextField imagem=campo(atual==null?"":atual.getUrlImagem(),"URL ou arquivo da imagem");
         TextField estoqueInterno=campo(atual==null?"0":atual.getEstoqueAtual().stripTrailingZeros().toPlainString(),"Estoque físico");estoqueInterno.setDisable(atual==null);
-        Button escolher=botao("Selecionar imagem do computador",()->{FileChooser fc=new FileChooser();fc.setTitle("Selecionar imagem");fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Imagens","*.png","*.jpg","*.jpeg","*.gif"));File arquivo=fc.showOpenDialog(raiz.getScene().getWindow());if(arquivo!=null)imagem.setText(arquivo.toURI().toString());},"button-secondary");
+        Button escolher=botao("📷 Selecionar Foto",()->{FileChooser fc=new FileChooser();fc.setTitle("Selecionar imagem");fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Imagens","*.png","*.jpg","*.jpeg","*.gif"));File arquivo=fc.showOpenDialog(raiz.getScene().getWindow());if(arquivo!=null)imagem.setText(arquivo.toURI().toString());},"button-secondary");
         ComboBox<String> categoria = new ComboBox<>(); categoria.setEditable(true); categoria.setId("produto-categoria");
         categoria.getItems().setAll(categorias.stream().map(Categoria::getNome).toList());
         categoria.setPromptText("Selecione ou digite uma categoria");

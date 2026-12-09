@@ -6,6 +6,7 @@ public interface AvaliacaoService {
     java.util.Map<Long,java.math.BigDecimal> mediasPorProduto();
     java.util.List<AvaliacaoResumo> listar();
     List<AvaliacaoFoto> fotosRecentes();
+    default List<ComentarioProduto> comentariosDoProduto(long produtoId) { return List.of(); }
     default long salvar(Avaliacao avaliacao) { return salvar(avaliacao, null); }
     long salvar(Avaliacao avaliacao, Path foto);
     boolean responder(Usuario admin,long avaliacaoId,String resposta);

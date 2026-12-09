@@ -66,6 +66,8 @@ class VitrineJavaFXTest {
                 assertEquals(Set.of("Disponível"),root.lookupAll(".estoque-disponivel").stream().map(n->((Label)n).getText()).collect(java.util.stream.Collectors.toSet()));
                 assertEquals("Indisponível no momento",((Label)root.lookup(".estoque-esgotado")).getText());
                 assertNotNull(root.lookup("#montarCombo"));assertNotNull(root.lookup("#caixaMisteriosa"));
+                assertNotNull(root.lookup("#comentar-1"));assertNotNull(root.lookup("#foto-1"));
+                assertFalse(((ScrollPane)loader.getNamespace().get("painelCheckout")).isManaged());
                 assertTrue(root.lookupAll(".produto-estrelas").stream().anyMatch(n->((Label)n).getText().contains("4,5")));
                 ((Button)root.lookup("#adicionar-1")).fire();((Button)root.lookup("#adicionar-1")).fire();
                 assertEquals("2 itens",((Label)loader.getNamespace().get("contador")).getText());
@@ -77,6 +79,8 @@ class VitrineJavaFXTest {
                         .filter(w->w instanceof Stage s && "Sacola e checkout — Ui K'Fomi".equals(s.getTitle()))
                         .map(w->(Stage)w).findFirst().orElseThrow();
                 assertNotNull(checkout.getScene().getRoot().lookup("#finalizar"));
+                assertEquals(javafx.stage.Modality.WINDOW_MODAL,checkout.getModality());
+                assertTrue(((ScrollPane)loader.getNamespace().get("painelCheckout")).isVisible());
                 checkout.close();
                 assertNotNull(root.lookup("#finalizar"));
                 ((RadioButton)loader.getNamespace().get("entrega")).fire();assertEquals("Rua das Flores",((Label)loader.getNamespace().get("endereco")).getText());

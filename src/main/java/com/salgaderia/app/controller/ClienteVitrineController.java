@@ -76,6 +76,7 @@ public class ClienteVitrineController implements TelaAutenticada {
     @FXML private FlowPane chipsCategorias;
     @FXML private ScrollPane painelCheckout;
     @FXML private Button verSacola;
+    private Stage janelaCheckout;
     @FXML private FlowPane galeriaFotos;
     @FXML private Label mensagemFotos;
     @FXML private VBox painelVitrine, painelPedidos, listaPedidos, itensCarrinho;
@@ -210,6 +211,7 @@ public class ClienteVitrineController implements TelaAutenticada {
         busca.textProperty().addListener((o,a,n)->filtrar());
         cupom.textProperty().addListener((o,a,n)->atualizarCarrinho());
         cards.prefWrapLengthProperty().bind(rolagemProdutos.widthProperty().subtract(28));
+        painelCheckout.setVisible(false); painelCheckout.setManaged(false);
         mostrarPainel(painelVitrine);atualizarCarrinho();
     }
     private void atualizarChipsCategorias() {
@@ -225,22 +227,28 @@ public class ClienteVitrineController implements TelaAutenticada {
 
     @FXML private void abrirSacola() {
         if (painelCheckout.getScene() == null || raiz.getScene() == null) return;
+        if (janelaCheckout != null && janelaCheckout.isShowing()) { janelaCheckout.toFront(); return; }
         Stage janela = new Stage();
+        janelaCheckout = janela;
         janela.initOwner(raiz.getScene().getWindow());
         janela.initModality(javafx.stage.Modality.WINDOW_MODAL);
         janela.setTitle("Sacola e checkout — Ui K'Fomi");
         raiz.setRight(null);
+        painelCheckout.setVisible(true); painelCheckout.setManaged(true);
         double larguraAnterior = painelCheckout.getPrefWidth();
         painelCheckout.setPrefWidth(680);
         javafx.scene.Scene cena = new javafx.scene.Scene(painelCheckout, 720, 760);
         cena.getStylesheets().addAll(raiz.getScene().getStylesheets());
         janela.setScene(cena);
         janela.setOnHidden(e -> {
+            janelaCheckout = null;
             janela.setScene(null);
             painelCheckout.setPrefWidth(larguraAnterior);
+            painelCheckout.setVisible(false); painelCheckout.setManaged(false);
             raiz.setRight(painelCheckout);
         });
-        janela.show();
+        janela.setMinWidth(600); janela.setMinHeight(500);
+        janela.show(); janela.centerOnScreen();
     }
     @Override public void definirUsuario(Usuario usuario) {
         if (!(usuario instanceof UsuarioCliente cliente) || !cliente.isAtivo()) throw new SecurityException("Acesso restrito a clientes ativos");
@@ -526,7 +534,9 @@ public class ClienteVitrineController implements TelaAutenticada {
         else ocultar(mensagemProdutos);
     }
     private Node cardProduto(Produto produto){
-        VBox card=new VBox(9);card.getStyleClass().add("produto-card");card.setPrefWidth(220);card.setMinWidth(200);card.setMaxWidth(240);
+        VBox card=new VBox(9);card.getStyleClass().add("produto-card");card.setMinWidth(0);
+        card.prefWidthProperty().bind(rolagemProdutos.widthProperty().subtract(60).divide(3));
+        card.maxWidthProperty().bind(card.prefWidthProperty());
         StackPane imagem=new StackPane();imagem.getStyleClass().add("produto-imagem");imagem.setPrefHeight(132);imagem.setMinHeight(132);
         Label fallback=new Label("SALGADERIA");fallback.getStyleClass().add("imagem-fallback");imagem.getChildren().add(fallback);
         String url=produto.getUrlImagem();
@@ -579,7 +589,15 @@ public class ClienteVitrineController implements TelaAutenticada {
             Label etiqueta = textoClube(produto.getEtiquetaDestaque());
             etiqueta.getStyleClass().add("etiqueta-destaque");card.getChildren().add(etiqueta);
         }
-        card.getChildren().addAll(descricao,preco,info,adicionar);
+        Button comentar=new Button("💬 Comentar" + (media==null ? "" : " · ★ " + String.format(BR,"%.1f",media)));
+        comentar.setId("comentar-"+produto.getId()); comentar.getStyleClass().add("button-secondary");
+        comentar.setOnAction(e->abrirComentarios(produto));
+        Button fotoBotao=new Button("📷 Foto"); fotoBotao.setId("foto-"+produto.getId()); fotoBotao.getStyleClass().add("button-secondary");
+        fotoBotao.setOnAction(e->{FileChooser fc=new FileChooser();fc.setTitle("Selecionar foto da avaliação");
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Fotos JPEG ou PNG","*.jpg","*.jpeg","*.png","*.JPG","*.JPEG","*.PNG"));
+            var arquivo=fc.showOpenDialog(raiz.getScene().getWindow()); if(arquivo!=null) avaliar(produto,arquivo.toPath());});
+        FlowPane acoes=new FlowPane(8,8,adicionar,comentar,fotoBotao);
+        card.getChildren().addAll(descricao,preco,info,acoes);
         if (produto.getPontosResgate() != null) {
             Button resgate = new Button("Resgatar por " + produto.getPontosResgate() + " pts");
             resgate.getStyleClass().add("button-outline");resgate.setWrapText(true);resgate.setMaxWidth(Double.MAX_VALUE);
@@ -946,8 +964,9 @@ public class ClienteVitrineController implements TelaAutenticada {
         }catch(IllegalArgumentException erro){avisar(Alert.AlertType.WARNING,"Pedido não finalizado",erro.getMessage());return;}
         raiz.setDisable(true);
         ResultadoDesconto esperado=descontoAtual;String codigo=cupom.getText();
+        painelCheckout.setDisable(true);
         Task<Long> tarefa=new Task<>() { @Override protected Long call(){return pedidosService.finalizar(pedido,codigo,esperado);} };
-        tarefa.setOnSucceeded(e->{raiz.setDisable(false);if(pedido.getId()==null)pedido.setId(tarefa.getValue());
+        tarefa.setOnSucceeded(e->{raiz.setDisable(false);painelCheckout.setDisable(false);if(janelaCheckout!=null)janelaCheckout.close();if(pedido.getId()==null)pedido.setId(tarefa.getValue());
             pedido.setTaxaEntrega(esperado.taxaEntrega());pedido.setDesconto(esperado.desconto());pedido.setBrinde(esperado.brinde());
             carrinho.clear();cupom.clear();formaPagamento.setValue(null);agendar.setSelected(false);dataAgendamento.setValue(null);horaAgendamento.clear();
             emailPix.clear();documentoPix.clear();pedido.setPagadorPix(null,null);atualizarCarrinho();
@@ -960,7 +979,7 @@ public class ClienteVitrineController implements TelaAutenticada {
             ButtonType acao=alerta.showAndWait().orElse(ButtonType.OK);
             if(acao==acompanhar)abrirWhatsApp(pedido);
             carregarCupons();carregarProdutos();mostrarPedidos();});
-        tarefa.setOnFailed(e->{raiz.setDisable(false);Throwable erro=tarefa.getException();
+        tarefa.setOnFailed(e->{raiz.setDisable(false);painelCheckout.setDisable(false);Throwable erro=tarefa.getException();
             if(erro instanceof IllegalArgumentException)avisar(Alert.AlertType.WARNING,"Pedido não finalizado",erro.getMessage());
             else avisar(Alert.AlertType.ERROR,"Não foi possível finalizar","Verifique sua conexão e tente novamente. Seu carrinho foi preservado.");carregarProdutos();atualizarLoja();simularDesconto();});iniciar(tarefa);
     }
@@ -1082,14 +1101,37 @@ public class ClienteVitrineController implements TelaAutenticada {
         iniciar(tarefa);
     }
     private void abrirWhatsApp(Pedido pedido){WhatsAppUi.abrir(raiz.getScene().getWindow(),whatsapp,whatsapp.acompanhar(pedido));}
-    private void avaliar(Produto produto){
+    private void abrirComentarios(Produto produto) {
+        Dialog<ButtonType> dialog=new Dialog<>(); dialog.initOwner(raiz.getScene().getWindow());
+        dialog.setTitle("Comentários — "+produto.getNome()); dialog.setHeaderText(produto.getNome());
+        ButtonType escrever=new ButtonType("Escrever avaliação",ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.CLOSE,escrever);
+        VBox lista=new VBox(10,new Label("Carregando comentários…")); lista.setPadding(new Insets(12));
+        ScrollPane scroll=new ScrollPane(lista);scroll.setFitToWidth(true);scroll.setPrefSize(550,400);
+        dialog.getDialogPane().setContent(scroll);
+        Task<List<ComentarioProduto>> tarefa=new Task<>() { protected List<ComentarioProduto> call(){return avaliacoesService.comentariosDoProduto(produto.getId());} };
+        tarefa.setOnSucceeded(e->{lista.getChildren().clear();
+            if(tarefa.getValue().isEmpty()) lista.getChildren().add(textoClube("Nenhum comentário ainda."));
+            for(var comentario:tarefa.getValue()) {
+                VBox item=new VBox(5,textoClube("★ "+comentario.nota()+" / 5"),textoClube(comentario.comentario()==null||comentario.comentario().isBlank()?"Sem comentário escrito.":comentario.comentario()));
+                if(comentario.resposta()!=null&&!comentario.resposta().isBlank())item.getChildren().add(textoClube("Resposta da loja: "+comentario.resposta()));
+                FotoAvaliacaoUi.miniatura(comentario.fotoUrl(),180,120,"Foto da avaliação").ifPresent(item.getChildren()::add);
+                item.getStyleClass().add("pedido-card");lista.getChildren().add(item);
+            }
+        });
+        tarefa.setOnFailed(e->lista.getChildren().setAll(textoClube("Não foi possível carregar os comentários. Tente novamente.")));
+        iniciar(tarefa);
+        if(dialog.showAndWait().orElse(ButtonType.CLOSE)==escrever)avaliar(produto);
+    }
+    private void avaliar(Produto produto){ avaliar(produto,null); }
+    private void avaliar(Produto produto,Path fotoInicial){
         Dialog<ButtonType> dialog=new Dialog<>();dialog.initOwner(raiz.getScene().getWindow());dialog.setTitle("Avaliar produto");dialog.setHeaderText(produto.getNome());
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.CANCEL,ButtonType.OK);
         ComboBox<Integer> nota=new ComboBox<>();nota.getItems().setAll(1,2,3,4,5);nota.setPromptText("Selecione de 1 a 5 estrelas");nota.setMaxWidth(Double.MAX_VALUE);
         nota.setConverter(new StringConverter<>() {public String toString(Integer n){return n==null?"":"★".repeat(n)+" ("+n+")";}public Integer fromString(String s){return null;}});
         TextArea comentario=new TextArea();comentario.setPromptText("Conte como foi sua experiência (opcional)");comentario.setWrapText(true);comentario.setPrefRowCount(3);
-        javafx.beans.property.ObjectProperty<Path> foto=new javafx.beans.property.SimpleObjectProperty<>();
-        Label arquivo=new Label("Nenhuma foto selecionada");arquivo.setWrapText(true);
+        javafx.beans.property.ObjectProperty<Path> foto=new javafx.beans.property.SimpleObjectProperty<>(fotoInicial);
+        Label arquivo=new Label(fotoInicial==null?"Nenhuma foto selecionada":fotoInicial.getFileName().toString());arquivo.setWrapText(true);
         Button anexar=new Button("Selecionar foto…"), remover=new Button("Remover foto");
         remover.disableProperty().bind(foto.isNull());
         foto.addListener((o,a,n)->arquivo.setText(n==null?"Nenhuma foto selecionada":n.getFileName().toString()));
@@ -1125,5 +1167,5 @@ public class ClienteVitrineController implements TelaAutenticada {
     private static void exibir(Label label,String texto){label.setText(texto);label.setVisible(true);label.setManaged(true);}
     private static void ocultar(Label label){label.setVisible(false);label.setManaged(false);}
     private static void iniciar(Task<?> tarefa){Thread thread=new Thread(tarefa,"vitrine-banco");thread.setDaemon(true);thread.start();}
-    private void avisar(Alert.AlertType tipo,String titulo,String mensagem){Alert alerta=new Alert(tipo);alerta.initOwner(raiz.getScene().getWindow());alerta.setTitle(titulo);alerta.setHeaderText(null);alerta.setContentText(mensagem);alerta.showAndWait();}
+    private void avisar(Alert.AlertType tipo,String titulo,String mensagem){Alert alerta=new Alert(tipo);alerta.initOwner(janelaCheckout!=null && janelaCheckout.isShowing()?janelaCheckout:raiz.getScene().getWindow());alerta.setTitle(titulo);alerta.setHeaderText(null);alerta.setContentText(mensagem);alerta.showAndWait();}
 }
