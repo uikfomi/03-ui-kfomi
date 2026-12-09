@@ -6,7 +6,7 @@
         <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" prefWidth="235" styleClass="admin-scroll">
         <content>
         <VBox spacing="10" prefWidth="220" styleClass="admin-sidebar">
-            <Label text="SALGADERIA PRO" styleClass="admin-brand" />
+            <Label text="Ui K'Fomi" styleClass="admin-brand" />
             <Label text="Painel administrativo" styleClass="admin-sidebar-caption" />
             <Separator />
             <Button fx:id="menuPdv" text="PDV rápido" maxWidth="Infinity" onAction="#pdv" styleClass="admin-menu" />

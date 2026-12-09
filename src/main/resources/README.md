@@ -13,7 +13,8 @@ O arquivo database.local.properties é local e ignorado pelo Git; verifique se a
 | [css/](css/) | Folhas de estilo das telas JavaFX. [Abrir guia](css/README.md). |
 | [fxml/](fxml/) | Descrições de interface JavaFX. [Abrir guia](fxml/README.md). |
 | [icons/](icons/) | Espaço reservado para ícones. |
-| [images/](images/) | Espaço reservado para imagens. |
+| [images/](images/) | Logo e imagens de produtos usadas pela vitrine. |
+| [database/](database/) | Schema consolidado carregado pelo inicializador. |
 | [database.properties](database.properties) | Template JDBC e propriedades opcionais de pagamento PIX. |
 | [README.md](README.md) | Guia de navegação e explicações desta pasta. |
 
@@ -40,8 +41,8 @@ src/main/resources/  # Agrupa telas FXML, estilos e configuração padrão consu
 │   └── selecao-modulos.fxml  # Estrutura visual da seleção de módulos.
 ├── icons/  # Espaço reservado para ícones.
 │   └── .gitkeep  # Marcador que mantém a pasta no controle de versão; não contém dados de aplicação.
-├── images/  # Espaço reservado para imagens.
-│   └── .gitkeep  # Marcador que mantém a pasta no controle de versão; não contém dados de aplicação.
+├── images/  # Logo e imagens de produtos usadas pela vitrine.
+├── database/  # Schema consolidado carregado pelo inicializador.
 ├── database.properties  # Template JDBC e propriedades opcionais de pagamento PIX.
 └── README.md  # Guia de navegação e explicações desta pasta.
 ```

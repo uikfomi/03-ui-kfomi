@@ -1,11 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.salgaderia.app.controller.LoginController">
     <left>
         <VBox prefWidth="360" spacing="20" alignment="CENTER_LEFT" styleClass="brand-panel">
-            <Label text="SALGADERIA PRO" styleClass="brand-name" />
-            <Label text="Sabor que aproxima." wrapText="true" styleClass="brand-title" />
+            <ImageView fitWidth="180" fitHeight="180" preserveRatio="true">
+                <image><Image url="@../images/logo-uikfomi.jpg" /></image>
+            </ImageView>
+            <Label text="UI K'FOMI" styleClass="brand-name" />
+            <Label text="Bateu a fome, chama Ui K'Fomi!" wrapText="true" styleClass="brand-title" />
             <Label text="Seus pedidos e sua gestão em um só lugar." wrapText="true" styleClass="brand-description" />
         </VBox>
     </left>

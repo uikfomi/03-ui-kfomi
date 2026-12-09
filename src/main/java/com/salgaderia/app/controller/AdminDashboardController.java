@@ -396,7 +396,7 @@ public class AdminDashboardController implements TelaAutenticada {
         atualizarNotificacoes();fila();
     }
     private void chamarCliente(PedidoFila pedido,StatusPedido status,String entregador){
-        try{WhatsAppUi.abrir(raiz.getScene().getWindow(),whatsapp,whatsapp.status(pedido.telefone(),pedido.id(),status,entregador));}
+        try{WhatsAppUi.abrir(raiz.getScene().getWindow(),whatsapp,whatsapp.status(pedido,status,entregador));}
         catch(IllegalArgumentException e){avisar(Alert.AlertType.WARNING,"Telefone indisponível",e.getMessage());}
     }
 

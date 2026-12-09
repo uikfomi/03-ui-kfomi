@@ -2,6 +2,7 @@ package com.salgaderia.app.service;
 
 import com.salgaderia.app.model.Pedido;
 import com.salgaderia.app.model.PedidoItem;
+import com.salgaderia.app.model.PedidoFila;
 import com.salgaderia.app.model.enums.StatusPedido;
 import java.awt.AWTError;
 import java.awt.Desktop;
@@ -91,11 +92,56 @@ public final class WhatsAppLinkService {
     public URI status(String telefone, long pedido, StatusPedido status) {
         return status(telefone,pedido,status,null);
     }
+
+    /** Formata os dados efetivamente registrados na fila; pedidos antigos podem não ter prazo ou pagamento. */
+    public URI status(PedidoFila pedido, StatusPedido status, String entregador) {
+        if (status == StatusPedido.SAIU_ENTREGA) {
+            String nome = entregador == null || entregador.isBlank() ? "o entregador" : entregador.strip();
+            return new Builder(pedido.telefone()).linha("Acabou a espera! Seu pedido nº " + pedido.id()
+                    + " acabou de sair para entrega com " + nome + ". 🛵💨").construir();
+        }
+        if (status != StatusPedido.PREPARANDO)
+            return status(pedido.telefone(), pedido.id(), status, entregador);
+        Builder mensagem = new Builder(pedido.telefone())
+                .linha("Oba! Seu pedido está EM PRODUÇÃO! 🥳")
+                .linha("Pedido nº " + pedido.id()).linha("Itens:");
+        if (pedido.itens() != null && !pedido.itens().isBlank())
+            pedido.itens().lines().filter(s -> !s.isBlank()).forEach(s -> mensagem.linha("➡️ " + s));
+        for (String detalhe : pedido.detalhesPreparo()) mensagem.linha(detalhe);
+        var forma = pedido.formaPagamento();
+        String pagamento = forma == null ? "Não informado" : switch (forma) {
+            case DINHEIRO -> "💵 Dinheiro";
+            case PIX -> "📱 Pix";
+            default -> "💳 Cartão";
+        };
+        mensagem.linha("Pagamento: " + pagamento);
+        var moeda = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR"));
+        switch (pedido.entrega()) {
+            case ENTREGA -> {
+                mensagem.linha("Modalidade: 🛵 Delivery");
+                if (pedido.enderecoEntrega() != null) mensagem.linha("Endereço: " + pedido.enderecoEntrega());
+                if (pedido.taxaEntrega() != null) mensagem.linha("Taxa de entrega: " + moeda.format(pedido.taxaEntrega()));
+            }
+            case RETIRADA -> mensagem.linha("Modalidade: 🏪 Retirada no local");
+            case LOCAL -> mensagem.linha("Modalidade: 🍽️ Mesa");
+        }
+        if (pedido.tempoEstimadoMin() != null && pedido.criadoEm() != null) {
+            var base = pedido.agendadoPara() == null ? pedido.criadoEm() : pedido.agendadoPara();
+            var fim = base.plusMinutes(pedido.tempoEstimadoMin());
+            var inicio = fim.minusMinutes(Math.min(10, pedido.tempoEstimadoMin()));
+            var formato = java.time.format.DateTimeFormatter.ofPattern("HH:mm");
+            mensagem.linha("Previsão: entre " + inicio.format(formato) + " e " + fim.format(formato));
+        }
+        return mensagem.linha("Total: " + moeda.format(pedido.total()))
+                .linha("Obrigado pela preferência, se precisar de algo é só chamar! 😉").construir();
+    }
     public URI status(String telefone, long pedido, StatusPedido status, String entregador) {
         Builder mensagem = new Builder(telefone);
         if (status == StatusPedido.SAIU_ENTREGA) {
             mensagem.linha("Olá! Seu pedido #" + pedido + " saiu para entrega!");
             if (entregador != null && !entregador.isBlank()) mensagem.linha("Entregador: " + entregador);
+        } else if (status == StatusPedido.PRONTO) {
+            mensagem.linha("Seu pedido nº " + pedido + " está PRONTO e quentinho esperando por você! 🥟🔥");
         } else mensagem.linha("Olá! Seu pedido #" + pedido + " está com status: " + status.name() + ".");
         return mensagem.linha("Equipe Ui K'fomi").construir();
     }

@@ -10,6 +10,8 @@ Na v1.7.0, o painel administrativo edita categorias livres e grupos de opcionais
 
 Na v1.9.0, o Admin gerencia bairros e parceiros, ativa Chuva/Pico, acompanha repasses e destaca pedidos atrasados. A vitrine exige bairro atendido e mostra a taxa e o prazo cotados.
 
+Na vitrine, a sacola abre o checkout dedicado e solicita apelido e WhatsApp quando faltam no perfil. O controller delega a atualização ao serviço de autenticação antes de enviar o pedido.
+
 ## Explore as subpastas e arquivos
 
 | Caminho | Conteúdo e responsabilidade |

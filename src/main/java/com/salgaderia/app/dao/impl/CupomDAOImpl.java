@@ -14,7 +14,7 @@ public final class CupomDAOImpl implements CupomDAO {
         try (var ps = conexao.prepareStatement("""
                 SELECT codigo,percentual,valor_minimo,beneficio,brinde_descricao,valor_beneficio
                 FROM cupons WHERE ativo=TRUE AND (valido_ate IS NULL OR valido_ate>NOW()) AND usado_pedido_id IS NULL
-                AND """ + filtro + " ORDER BY id DESC LIMIT 1")) {
+                AND """ + " " + filtro + " ORDER BY id DESC LIMIT 1")) {
             int indice = 1;
             if (!reativacao) ps.setString(indice++,codigo);
             ps.setObject(indice,usuarioVitrine,java.sql.Types.BIGINT);

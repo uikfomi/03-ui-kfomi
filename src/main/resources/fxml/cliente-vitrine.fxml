@@ -1,13 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.image.*?>
 <?import com.salgaderia.app.util.PixPainel?>
 <BorderPane fx:id="raiz" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.salgaderia.app.controller.ClienteVitrineController" stylesheets="@../css/cliente-vitrine.css" styleClass="vitrine-page">
     <top>
         <VBox spacing="16" styleClass="vitrine-header">
             <HBox alignment="CENTER_LEFT" spacing="12">
+                <ImageView fitWidth="68" fitHeight="68" preserveRatio="true">
+                    <image><Image url="@../images/logo-uikfomi.jpg" /></image>
+                </ImageView>
                 <VBox spacing="3" HBox.hgrow="ALWAYS">
                     <Label text="Vitrine de pedidos" styleClass="vitrine-titulo" />
+                    <Label text="Ui K'Fomi Salgaderia" styleClass="subtitle" />
                     <Label fx:id="saudacao" styleClass="subtitle" />
                     <Label fx:id="statusLoja" text="Consultando horário da loja…" wrapText="true" styleClass="estado-vitrine" />
                 </VBox>
@@ -17,6 +22,7 @@
                 <Button fx:id="pedirDeSempre" text="Pedir o de Sempre (2 Cliques)" onAction="#pedirDeSempre" styleClass="button-secondary" />
                 <Button text="Sair" onAction="#sair" styleClass="button-outline" />
             </HBox>
+            <FlowPane fx:id="chipsCategorias" hgap="8" vgap="8" />
             <HBox spacing="10" alignment="CENTER_LEFT">
                 <TextField fx:id="busca" promptText="Busque pelo nome ou sabor" accessibleText="Buscar por nome ou sabor" HBox.hgrow="ALWAYS" />
                 <ComboBox fx:id="categorias" prefWidth="220" promptText="Todas as categorias" accessibleText="Filtro de categoria" />
@@ -75,8 +81,15 @@
         </StackPane>
     </center>
     <right>
-        <ScrollPane prefWidth="315" minWidth="280" hbarPolicy="NEVER" fitToWidth="true" styleClass="rolagem-transparente">
+        <ScrollPane fx:id="painelCheckout" prefWidth="315" minWidth="280" hbarPolicy="NEVER" fitToWidth="true" styleClass="rolagem-transparente">
             <content><VBox spacing="12" styleClass="painel-carrinho">
+            <VBox fx:id="identificacaoCheckout" spacing="8" visible="false" managed="false" styleClass="checkout-identificacao">
+                <Label text="1 · Identificação" styleClass="secao-titulo" />
+                <Label text="Como você quer ser chamado?" styleClass="field-label" />
+                <TextField fx:id="apelidoCheckout" promptText="Seu apelido" />
+                <Label text="WhatsApp com DDD" styleClass="field-label" />
+                <TextField fx:id="whatsappCheckout" promptText="(85) 99999-9999" />
+            </VBox>
             <HBox alignment="CENTER_LEFT" spacing="8">
                 <Label text="Seu carrinho" styleClass="secao-titulo" HBox.hgrow="ALWAYS" />
                 <Label fx:id="contador" styleClass="subtitle" />
@@ -87,7 +100,7 @@
             <Label fx:id="saldoResgate" wrapText="true" text="Consultando pontos para resgate…" styleClass="subtitle" />
             <VBox fx:id="sugestaoCarrinho" spacing="5" visible="false" managed="false" />
             <Separator />
-            <Label text="Como deseja receber?" styleClass="field-label" />
+            <Label text="2 · Como deseja receber?" styleClass="field-label" />
             <RadioButton fx:id="retirada" text="Retirada no Balcão" />
             <RadioButton fx:id="entrega" text="Entrega" />
             <RadioButton fx:id="local" text="Consumir no Local" />
@@ -100,7 +113,7 @@
             <DatePicker fx:id="dataAgendamento" promptText="Data do evento" />
             <TextField fx:id="horaAgendamento" promptText="Horário (HH:mm)" />
             <Separator />
-            <Label text="Forma de pagamento" styleClass="field-label" />
+            <Label text="3 · Forma de pagamento" styleClass="field-label" />
             <ComboBox fx:id="formaPagamento" promptText="Selecione a forma de pagamento" maxWidth="Infinity" />
             <Label fx:id="orientacaoCartao" wrapText="true" visible="false" managed="false" styleClass="subtitle" />
             <VBox fx:id="dadosPagadorPix" spacing="5" visible="false" managed="false">
@@ -120,4 +133,9 @@
             </VBox></content>
         </ScrollPane>
     </right>
+    <bottom>
+        <HBox alignment="CENTER" style="-fx-padding: 8 20 16 20;">
+            <Button fx:id="verSacola" text="🛒 Ver Sacola" onAction="#abrirSacola" styleClass="sacola-flutuante" />
+        </HBox>
+    </bottom>
 </BorderPane>

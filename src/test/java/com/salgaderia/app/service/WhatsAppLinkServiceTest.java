@@ -100,6 +100,25 @@ class WhatsAppLinkServiceTest {
         assertTrue(texto.contains("Seu pedido #42 saiu para entrega!"));
         assertTrue(texto.contains("Entregador: José & Ana"));
     }
+    @Test void mensagensDaFilaIncluemDadosRegistrados() {
+        var fila = new com.salgaderia.app.model.PedidoFila(42, "Ana", StatusPedido.PREPARANDO,
+                com.salgaderia.app.model.enums.TipoEntrega.ENTREGA, "Rua A, 10",
+                LocalDateTime.of(2026, 1, 1, 12, 0), new BigDecimal("23.00"),
+                "2 × Coxinha", "85988887777", null,
+                com.salgaderia.app.model.enums.StatusPagamento.NA_ENTREGA, false, false, null,
+                List.of("Adicional: queijo"), 30, "Centro", false,
+                com.salgaderia.app.model.enums.FormaPagamento.PIX, new BigDecimal("3.00"));
+        var servico = new WhatsAppLinkService();
+        String preparo = URLDecoder.decode(servico.status(fila, StatusPedido.PREPARANDO, null).getRawQuery(), StandardCharsets.UTF_8);
+        assertTrue(preparo.contains("➡️ 2 × Coxinha"));
+        assertTrue(preparo.contains("Adicional: queijo"));
+        assertTrue(preparo.contains("📱 Pix"));
+        assertTrue(preparo.contains("Rua A, 10"));
+        assertTrue(preparo.contains("Previsão: entre 12:20 e 12:30"));
+        assertTrue(preparo.contains("23,00"));
+        String entrega = URLDecoder.decode(servico.status(fila, StatusPedido.SAIU_ENTREGA, "José").getRawQuery(), StandardCharsets.UTF_8);
+        assertTrue(entrega.contains("pedido nº 42 acabou de sair para entrega com José"));
+    }
     @Test void acompanhamentoNaoRevelaOsItensDaCaixaAntesDaEntrega() {
         Produto produto=new Produto(1L,new Categoria(1L,"Assados",null),"Empada da casa",null,new BigDecimal("5.00"),BigDecimal.ONE,BigDecimal.TEN,BigDecimal.ONE,null);
         List<PedidoItem> itens=new PersonalizacaoService().sortearCaixa(PersonalizacaoItem.Tipo.CAIXA_25,List.of(produto),Set.of(),Set.of());

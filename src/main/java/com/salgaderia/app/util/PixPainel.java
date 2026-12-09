@@ -19,7 +19,7 @@ import java.util.Objects;
 public final class PixPainel extends VBox {
     private final ImageView qr = new ImageView();
     private final Label aviso = new Label();
-    private final Button copiar = new Button("Copiar Código PIX Copia e Cola");
+    private final Button copiar = new Button("Copiar Código PIX");
     private final TextArea manual = new TextArea();
     private PixPayloadService pix;
     private String payload;
@@ -55,7 +55,7 @@ public final class PixPainel extends VBox {
             if (payload == null || ultimoValor==null || ultimoValor.compareTo(valor) != 0 || !Objects.equals(ultimaReferencia, referencia)) {
                 limpar();
                 String novo = pix.gerarPayload(valor, referencia);
-                qr.setImage(pix.gerarImagem(novo, 208)); payload=novo;
+                qr.setImage(pix.gerarImagem(novo, 320)); payload=novo;
                 ultimoValor=valor;ultimaReferencia=referencia;
             }
             String total=NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR")).format(valor);
@@ -71,14 +71,14 @@ public final class PixPainel extends VBox {
         visivel(this,true);aviso.setText(orientacao);
         if(codigo==null||codigo.isBlank()){limpar();return;}
         if(!codigo.equals(payload)){
-            limpar();qr.setImage(new PixPayloadService(null,null,null).gerarImagem(codigo,242));payload=codigo;
+            limpar();qr.setImage(new PixPayloadService(null,null,null).gerarImagem(codigo,320));payload=codigo;
         }
         visivel(qr,true);visivel(copiar,true);
     }
 
     private void limpar() {
         payload=null;ultimoValor=null;ultimaReferencia=null;qr.setImage(null);manual.clear();
-        copiar.setText("Copiar Código PIX Copia e Cola");
+        copiar.setText("Copiar Código PIX");
         visivel(qr,false);visivel(copiar,false);visivel(manual,false);
     }
 

@@ -12,6 +12,7 @@ Mantenha as responsabilidades desta camada separadas das demais e consulte os ar
 |---|---|
 | [.gitkeep](.gitkeep) | Marcador que mantém a pasta no controle de versão; não contém dados de aplicação. |
 | [ConnectionFactory.java](ConnectionFactory.java) | Pool HikariCP e transações JDBC. |
+| [DatabaseInitializer.java](DatabaseInitializer.java) | Criação do schema e dados iniciais de desenvolvimento. |
 | [FotoAvaliacaoUi.java](FotoAvaliacaoUi.java) | Carrega miniaturas JavaFX de fotos de avaliações guardadas localmente. |
 | [Navegacao.java](Navegacao.java) | Navegação entre telas FXML. |
 | [PagamentoPixUi.java](PagamentoPixUi.java) | Mostra QR Code e consulta o pagamento com Timeline, sem bloquear a interface. |
@@ -30,6 +31,7 @@ O ponto inicial é `src/main/java/com/salgaderia/app/util/`.
 src/main/java/com/salgaderia/app/util/  # Concentra conexão, navegação, autenticação auxiliar e suporte às telas, quando presentes.
 ├── .gitkeep  # Marcador que mantém a pasta no controle de versão; não contém dados de aplicação.
 ├── ConnectionFactory.java  # Pool HikariCP e transações JDBC.
+├── DatabaseInitializer.java  # Criação do schema e dados iniciais de desenvolvimento.
 ├── FotoAvaliacaoUi.java  # Carrega miniaturas JavaFX de fotos de avaliações guardadas localmente.
 ├── Navegacao.java  # Navegação entre telas FXML.
 ├── PagamentoPixUi.java  # Mostra QR Code e consulta o pagamento com Timeline, sem bloquear a interface.

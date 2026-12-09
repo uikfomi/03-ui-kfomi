@@ -7,6 +7,7 @@ Declara a estrutura visual das telas carregadas pelo JavaFX.
 Mantenha as responsabilidades desta camada separadas das demais e consulte os arquivos relacionados antes de alterações.
 
 A vitrine inclui o seletor de bairros; o painel administrativo dá acesso aos cadastros de logística.
+O botão da sacola abre o checkout em uma janela maior; quando necessário, a identificação é solicitada antes do envio.
 
 ## Explore as subpastas e arquivos
 

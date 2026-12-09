@@ -1,11 +1,12 @@
 /* Cores reutilizáveis do design system JavaFX (looked-up colors). */
 .root {
-    -cor-fundo: #f7f4ef;
+    -cor-fundo: #FFF8E1;
     -cor-superficie: #ffffff;
-    -cor-texto: #242422;
+    -cor-texto: #3E2723;
     -cor-secundaria: #6d706e;
-    -cor-primaria: #b84d2b;
-    -cor-primaria-hover: #973b20;
+    -cor-primaria: #D32F2F;
+    -cor-primaria-hover: #a92323;
+    -cor-dourada: #FFB300;
     -cor-borda: #e7e0d8;
     -cor-suave: #f9ece5;
     -fx-font-family: "System";
@@ -14,14 +15,14 @@
 }
 .label { -fx-text-fill: -cor-texto; }
 .page { -fx-padding: 32; -fx-background-color: -cor-fundo; }
-.brand-panel { -fx-background-color: linear-gradient(to bottom right, #77331f, #b84d2b); -fx-padding: 52; }
+.brand-panel { -fx-background-color: linear-gradient(to bottom right, #3E2723, #D32F2F); -fx-padding: 52; }
 .brand-name { -fx-text-fill: #ffe4d6; -fx-font-size: 14px; -fx-font-weight: bold; }
 .brand-title { -fx-text-fill: white; -fx-font-size: 34px; -fx-font-weight: bold; }
 .brand-description { -fx-text-fill: #ffe9df; -fx-font-size: 16px; }
 .title { -fx-font-size: 26px; -fx-font-weight: bold; }
 .subtitle { -fx-text-fill: -cor-secundaria; -fx-font-size: 14px; }
 .field-label { -fx-font-size: 13px; -fx-font-weight: bold; }
-.card { -fx-background-color: -cor-superficie; -fx-background-radius: 16; -fx-border-color: -cor-borda; -fx-border-radius: 16; -fx-padding: 28; -fx-effect: dropshadow(gaussian, rgba(37, 25, 19, 0.08), 18, 0.1, 0, 5); }
+.card { -fx-background-color: -cor-superficie; -fx-background-radius: 24; -fx-border-color: -cor-borda; -fx-border-radius: 24; -fx-padding: 28; -fx-effect: dropshadow(gaussian, rgba(37, 25, 19, 0.08), 18, 0.1, 0, 5); }
 .text-field, .password-field, .text-area {
     -fx-background-color: #fbfaf8; -fx-background-radius: 8;
     -fx-border-color: -cor-borda; -fx-border-radius: 8; -fx-padding: 10 12;

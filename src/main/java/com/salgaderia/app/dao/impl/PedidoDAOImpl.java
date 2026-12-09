@@ -4,6 +4,7 @@ import com.salgaderia.app.model.*;
 import com.salgaderia.app.model.enums.StatusPagamento;
 import com.salgaderia.app.model.enums.StatusPedido;
 import com.salgaderia.app.model.enums.TipoEntrega;
+import com.salgaderia.app.model.enums.FormaPagamento;
 import java.util.HashMap;
 import com.google.gson.Gson;
 import java.math.BigDecimal;
@@ -80,7 +81,7 @@ public class PedidoDAOImpl implements PedidoDAO {
         class Grupo {
             long id;String cliente,endereco,telefone;com.salgaderia.app.model.enums.StatusPedido status;com.salgaderia.app.model.enums.TipoEntrega entrega;
             LocalDateTime data,agendado;BigDecimal total=BigDecimal.ZERO, desconto;
-            StatusPagamento pagamento;String provedor,brinde,entregador,bairro;Integer prazo;boolean cartaoApp;
+            StatusPagamento pagamento;String provedor,brinde,entregador,bairro;Integer prazo;boolean cartaoApp; FormaPagamento forma; BigDecimal taxa;
             final java.util.List<StringJoiner> itens=new java.util.ArrayList<>();
             final Map<String,StringJoiner> personalizados=new java.util.HashMap<>();
 
@@ -107,7 +108,8 @@ public class PedidoDAOImpl implements PedidoDAO {
                 long id=rs.getLong("id");Grupo g=grupos.get(id);
                 if(g==null){g=new Grupo();g.id=id;g.cliente=rs.getString("cliente");g.telefone=rs.getString("telefone");g.endereco=rs.getString("endereco_entrega");
                     g.status=com.salgaderia.app.model.enums.StatusPedido.valueOf(rs.getString("status"));g.entrega=com.salgaderia.app.model.enums.TipoEntrega.valueOf(rs.getString("tipo_entrega"));g.data=rs.getTimestamp("criado_em").toLocalDateTime();Timestamp agendado=rs.getTimestamp("agendado_para");g.agendado=agendado==null?null:agendado.toLocalDateTime();g.desconto=rs.getBigDecimal("desconto");
-                    g.total=rs.getBigDecimal("taxa_entrega");g.pagamento=StatusPagamento.valueOf(rs.getString("status_pagamento"));
+                    g.total=rs.getBigDecimal("taxa_entrega");g.taxa=g.total;g.pagamento=StatusPagamento.valueOf(rs.getString("status_pagamento"));
+                    String forma=rs.getString("forma_pagamento");g.forma=forma==null?null:FormaPagamento.valueOf(forma);
                     g.cartaoApp="CARTAO_APP".equals(rs.getString("forma_pagamento"));g.bairro=rs.getString("bairro");g.prazo=rs.getObject("tempo_estimado_min",Integer.class);g.entregador=rs.getString("nome_entregador");g.provedor=rs.getString("pix_provedor");g.brinde=rs.getString("brinde_descricao");grupos.put(id,g);}
                 BigDecimal quantidade=rs.getBigDecimal("quantidade");if(quantidade!=null){
                     Integer pontos=rs.getObject("pontos_resgate",Integer.class);
@@ -120,7 +122,7 @@ public class PedidoDAOImpl implements PedidoDAO {
         java.util.List<PedidoFila> resultado=new java.util.ArrayList<>();
         for(Grupo g:grupos.values())resultado.add(new PedidoFila(g.id,g.cliente,g.status,g.entrega,g.endereco,g.data,g.total.subtract(g.desconto),
                 g.itens.stream().map(StringJoiner::toString).collect(Collectors.joining("\n"))+(g.brinde==null?"":"\nBrinde: "+g.brinde),
-                g.telefone,g.agendado,g.pagamento,"DEMO".equals(g.provedor),"MERCADO_PAGO".equals(g.provedor),g.entregador,g.preparo,g.prazo,g.bairro,g.cartaoApp));
+                g.telefone,g.agendado,g.pagamento,"DEMO".equals(g.provedor),"MERCADO_PAGO".equals(g.provedor),g.entregador,g.preparo,g.prazo,g.bairro,g.cartaoApp,g.forma,g.taxa));
         return resultado;
     }
     @Override public void registrarPdv(Connection c,long id,com.salgaderia.app.model.enums.FormaPagamento forma,BigDecimal recebido,BigDecimal troco) throws SQLException {

@@ -70,6 +70,15 @@ class VitrineJavaFXTest {
                 ((Button)root.lookup("#adicionar-1")).fire();((Button)root.lookup("#adicionar-1")).fire();
                 assertEquals("2 itens",((Label)loader.getNamespace().get("contador")).getText());
                 assertTrue(((Label)loader.getNamespace().get("total")).getText().contains("16,00"));
+                Button sacola=(Button)loader.getNamespace().get("verSacola");
+                assertTrue(sacola.getText().contains("2 itens"));
+                sacola.fire();
+                Stage checkout=javafx.stage.Window.getWindows().stream()
+                        .filter(w->w instanceof Stage s && "Sacola e checkout — Ui K'Fomi".equals(s.getTitle()))
+                        .map(w->(Stage)w).findFirst().orElseThrow();
+                assertNotNull(checkout.getScene().getRoot().lookup("#finalizar"));
+                checkout.close();
+                assertNotNull(root.lookup("#finalizar"));
                 ((RadioButton)loader.getNamespace().get("entrega")).fire();assertEquals("Rua das Flores",((Label)loader.getNamespace().get("endereco")).getText());
                 assertTrue(((Button)loader.getNamespace().get("finalizar")).isDisabled());
                 assertTrue(((Label)loader.getNamespace().get("mensagemMinimo")).getText().contains("4,00"));
@@ -246,9 +255,64 @@ class VitrineJavaFXTest {
             assertNotNull(fx(()->stageRef.get().getScene().getRoot().lookup("#whatsapp-pedido-101")));
         }finally{fx(()->{stageRef.get().close();return null;});}
     }
+    @Test void checkoutSalvaIdentificacaoAntesDeEnviarPedido() throws Exception {
+        Produto produto=new Produto(1L,null,"Coxinha",null,new BigDecimal("8.00"),BigDecimal.ONE,BigDecimal.TEN,BigDecimal.ONE,null);
+        Cliente cliente=new Cliente(10L,"ana",null,null,null,null,null);
+        UsuarioCliente usuario=new UsuarioCliente(20L,"ana","ana@example.test","senha",true,cliente,"ana@example.test");
+        PedidosTeste pedidos=new PedidosTeste(List.of());
+        var salvo=new java.util.concurrent.atomic.AtomicReference<UsuarioCliente>();
+        AutenticacaoService auth=new AutenticacaoService() {
+            public Usuario login(String login,String senha){throw new UnsupportedOperationException();}
+            public UsuarioCliente cadastrar(String email,String senha){throw new UnsupportedOperationException();}
+            public UsuarioCliente atualizarPerfil(UsuarioCliente u,String nome,String whatsapp,String endereco){
+                var perfil=new UsuarioCliente(u.getId(),nome,u.getLogin(),u.getSenha(),true,
+                        new Cliente(u.getCliente().getId(),nome,null,null,whatsapp,endereco,null),u.getEmail());
+                salvo.set(perfil);return perfil;
+            }
+        };
+        var loader=new java.util.concurrent.atomic.AtomicReference<FXMLLoader>();
+        var stage=new java.util.concurrent.atomic.AtomicReference<Stage>();
+        fx(()->{
+            FXMLLoader l=new FXMLLoader(getClass().getResource("/fxml/cliente-vitrine.fxml"));
+            l.setControllerFactory(c->new ClienteVitrineController(new ProdutosTeste(List.of(produto)),pedidos,new AvaliacoesTeste(),
+                    new com.salgaderia.app.service.impl.ClubeServiceImpl(),new com.salgaderia.app.service.impl.GamificacaoServiceImpl(),
+                    com.salgaderia.app.service.pix.PixPagamentoService.demonstracao(),VitrineJavaFXTest::lojaAberta,
+                    ()->List.of(new BairroEntrega(1L,"Centro",new BigDecimal("3.00"),25,true)),auth));
+            Parent root=l.load();Stage s=new Stage();s.setScene(new Scene(root,1100,800));s.show();
+            ((ClienteVitrineController)l.getController()).definirUsuario(usuario);loader.set(l);stage.set(s);return null;
+        });
+        Timeline timer=null;
+        try {
+            aguardar(()->fx(()->stage.get().getScene().getRoot().lookup("#adicionar-1")!=null));
+            fx(()->{
+                var n=loader.get().getNamespace();
+                assertTrue(((javafx.scene.layout.VBox)n.get("identificacaoCheckout")).isVisible());
+                ((TextField)n.get("apelidoCheckout")).setText("Ana Silva");
+                ((TextField)n.get("whatsappCheckout")).setText("85999999999");
+                ((Button)stage.get().getScene().getRoot().lookup("#adicionar-1")).fire();
+                @SuppressWarnings("unchecked") ComboBox<FormaPagamento> forma=(ComboBox<FormaPagamento>)n.get("formaPagamento");
+                forma.setValue(FormaPagamento.DINHEIRO);return null;
+            });
+            aguardar(()->fx(()->!((Button)loader.get().getNamespace().get("finalizar")).isDisabled()));
+            timer=fx(()->{Timeline t=new Timeline(new KeyFrame(Duration.millis(50),e->{
+                for(var w:List.copyOf(javafx.stage.Window.getWindows()))
+                    if(w instanceof Stage s&&s!=stage.get()&&s.getScene()!=null&&s.getScene().getRoot() instanceof DialogPane pane){
+                        var ok=pane.lookupButton(ButtonType.OK);if(ok instanceof Button b)b.fire();
+                    }
+            }));t.setCycleCount(Animation.INDEFINITE);t.play();return t;});
+            fx(()->{((Button)loader.get().getNamespace().get("finalizar")).fire();return null;});
+            aguardar(()->pedidos.enviado.get()!=null);
+            assertNotNull(salvo.get());assertEquals("Ana Silva",salvo.get().getNome());
+            assertEquals("85999999999",salvo.get().getCliente().getWhatsapp());
+            assertEquals("Ana Silva",pedidos.enviado.get().getUsuario().getNome());
+        } finally {
+            Timeline encerramento=timer;
+            fx(()->{if(encerramento!=null)encerramento.stop();stage.get().close();return null;});
+        }
+    }
     @Test void repetePedidoEAgendaConsumoLocal() throws Exception {
         Produto produto=new Produto(1L,null,"Coxinha",null,new BigDecimal("8.00"),BigDecimal.ONE,BigDecimal.TEN,BigDecimal.ONE,null);
-        Cliente cliente=new Cliente(10L,"Ana",null,null,null,null,null);UsuarioCliente usuario=new UsuarioCliente(20L,"Ana","ana","senha",true,cliente);
+        Cliente cliente=new Cliente(10L,"Ana",null,null,"85999999999",null,null);UsuarioCliente usuario=new UsuarioCliente(20L,"Ana","ana","senha",true,cliente);
         Pedido anterior=new Pedido(101L,usuario,cliente,StatusPedido.ENTREGUE,TipoEntrega.RETIRADA,null,LocalDateTime.now(),List.of(new PedidoItem(null,produto,BigDecimal.ONE,produto.getPrecoVenda())));
         PedidosTeste pedidos=new PedidosTeste(List.of(anterior));var loader=new java.util.concurrent.atomic.AtomicReference<FXMLLoader>();var stage=new java.util.concurrent.atomic.AtomicReference<Stage>();
         fx(()->{FXMLLoader l=new FXMLLoader(getClass().getResource("/fxml/cliente-vitrine.fxml"));l.setControllerFactory(c->vitrineTeste(new ProdutosTeste(List.of(produto)),pedidos,new AvaliacoesTeste()));Parent root=l.load();Stage s=new Stage();s.setScene(new Scene(root,1100,800));s.show();((ClienteVitrineController)l.getController()).definirUsuario(usuario);loader.set(l);stage.set(s);((Button)l.getNamespace().get("pedirDeSempre")).fire();return null;});

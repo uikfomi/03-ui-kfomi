@@ -65,12 +65,17 @@ public class ClienteVitrineController implements TelaAutenticada {
     private long ultimoRelogioCarteira;
     @FXML private Label mensagemFrete,cupomUrgente,statusLoja,orientacaoLoja,mensagemMinimo;
     @FXML private VBox dadosPagadorPix;
+    @FXML private VBox identificacaoCheckout;
+    @FXML private TextField apelidoCheckout, whatsappCheckout;
     @FXML private TextField emailPix,documentoPix;
     @FXML private ComboBox<FiltroCategoria> categorias;
     @FXML private VBox selecaoBairro;
     @FXML private ComboBox<OpcaoBairro> bairroEntrega;
     @FXML private ComboBox<FormaPagamento> formaPagamento;
     @FXML private FlowPane cards;
+    @FXML private FlowPane chipsCategorias;
+    @FXML private ScrollPane painelCheckout;
+    @FXML private Button verSacola;
     @FXML private FlowPane galeriaFotos;
     @FXML private Label mensagemFotos;
     @FXML private VBox painelVitrine, painelPedidos, listaPedidos, itensCarrinho;
@@ -86,7 +91,7 @@ public class ClienteVitrineController implements TelaAutenticada {
     private final PedidoVendaService pedidosService;
     private final AvaliacaoService avaliacoesService;
     private final ClubeService clube;
-    private final AutenticacaoService autenticacao=new AutenticacaoServiceImpl();
+    private final AutenticacaoService autenticacao;
     private final GamificacaoService gamificacao;
     private final PixPagamentoService pagamentosPix;
     private final OperacaoLojaService operacao = new OperacaoLojaService();
@@ -143,6 +148,13 @@ public class ClienteVitrineController implements TelaAutenticada {
                              ClubeService clube,GamificacaoService gamificacao,PixPagamentoService pagamentosPix,
                              java.util.function.Supplier<ConfiguracaoLoja> consultarOperacao,
                              java.util.function.Supplier<List<BairroEntrega>> consultarBairros) {
+        this(produtos,pedidos,avaliacoes,clube,gamificacao,pagamentosPix,consultarOperacao,consultarBairros,new AutenticacaoServiceImpl());
+    }
+    ClienteVitrineController(ProdutoEstoqueService produtos,PedidoVendaService pedidos,AvaliacaoService avaliacoes,
+                             ClubeService clube,GamificacaoService gamificacao,PixPagamentoService pagamentosPix,
+                             java.util.function.Supplier<ConfiguracaoLoja> consultarOperacao,
+                             java.util.function.Supplier<List<BairroEntrega>> consultarBairros, AutenticacaoService autenticacao) {
+        this.autenticacao=Objects.requireNonNull(autenticacao);
         this.consultarBairros=Objects.requireNonNull(consultarBairros);
         this.consultarOperacao=Objects.requireNonNull(consultarOperacao);
         this.produtosService=Objects.requireNonNull(produtos);this.pedidosService=Objects.requireNonNull(pedidos);this.avaliacoesService=Objects.requireNonNull(avaliacoes);
@@ -192,14 +204,47 @@ public class ClienteVitrineController implements TelaAutenticada {
         });
         meusFavoritos.selectedProperty().addListener((o,a,n)->filtrar());
         categorias.valueProperty().addListener((o,a,n)->filtrar());
+        categorias.getItems().addListener((javafx.collections.ListChangeListener<FiltroCategoria>) c -> atualizarChipsCategorias());
+        categorias.valueProperty().addListener((o,a,n)->atualizarChipsCategorias());
+        verSacola.textProperty().bind(javafx.beans.binding.Bindings.concat("🛒 Ver Sacola • ", contador.textProperty(), " • ", total.textProperty()));
         busca.textProperty().addListener((o,a,n)->filtrar());
         cupom.textProperty().addListener((o,a,n)->atualizarCarrinho());
         cards.prefWrapLengthProperty().bind(rolagemProdutos.widthProperty().subtract(28));
         mostrarPainel(painelVitrine);atualizarCarrinho();
     }
+    private void atualizarChipsCategorias() {
+        chipsCategorias.getChildren().clear();
+        for (FiltroCategoria categoria : categorias.getItems()) {
+            Button chip = new Button(categoria.nome());
+            chip.getStyleClass().add("categoria-chip");
+            if (Objects.equals(categoria, categorias.getValue())) chip.getStyleClass().add("categoria-chip-ativa");
+            chip.setOnAction(e -> categorias.setValue(categoria));
+            chipsCategorias.getChildren().add(chip);
+        }
+    }
+
+    @FXML private void abrirSacola() {
+        if (painelCheckout.getScene() == null || raiz.getScene() == null) return;
+        Stage janela = new Stage();
+        janela.initOwner(raiz.getScene().getWindow());
+        janela.initModality(javafx.stage.Modality.WINDOW_MODAL);
+        janela.setTitle("Sacola e checkout — Ui K'Fomi");
+        raiz.setRight(null);
+        double larguraAnterior = painelCheckout.getPrefWidth();
+        painelCheckout.setPrefWidth(680);
+        javafx.scene.Scene cena = new javafx.scene.Scene(painelCheckout, 720, 760);
+        cena.getStylesheets().addAll(raiz.getScene().getStylesheets());
+        janela.setScene(cena);
+        janela.setOnHidden(e -> {
+            janela.setScene(null);
+            painelCheckout.setPrefWidth(larguraAnterior);
+            raiz.setRight(painelCheckout);
+        });
+        janela.show();
+    }
     @Override public void definirUsuario(Usuario usuario) {
         if (!(usuario instanceof UsuarioCliente cliente) || !cliente.isAtivo()) throw new SecurityException("Acesso restrito a clientes ativos");
-        this.usuario=cliente;saudacao.setText("Olá, "+usuario.getNome()+"!");atualizarEndereco();atualizarCarrinho();carregarProdutos();
+        this.usuario=cliente;saudacao.setText("Olá, "+usuario.getNome()+"!");atualizarIdentificacao();atualizarEndereco();atualizarCarrinho();carregarProdutos();
         carregarCupons();carregarCarteira();contagemCupons.playFromStart();atualizarLoja();atualizacaoLoja.playFromStart();
     }
     private void atualizarLoja(){
@@ -487,9 +532,17 @@ public class ClienteVitrineController implements TelaAutenticada {
         String url=produto.getUrlImagem();
         if(url!=null&&!url.isBlank()){
             try {
-                URI uri=URI.create(url.trim());String esquema=uri.getScheme();
-                if(esquema!=null && (esquema.equalsIgnoreCase("http")||esquema.equalsIgnoreCase("https")||esquema.equalsIgnoreCase("file"))){
-                    Image foto=new Image(uri.toString(),440,264,true,true,true);ImageView view=new ImageView(foto);view.setFitWidth(200);view.setFitHeight(132);view.setPreserveRatio(true);view.setVisible(false);
+                String caminho=url.trim();
+                URI uri=URI.create(caminho);String esquema=uri.getScheme();
+                String origem=null;
+                if(caminho.startsWith("/images/")){
+                    java.net.URL recurso=ClienteVitrineController.class.getResource(caminho);
+                    if(recurso!=null)origem=recurso.toExternalForm();
+                } else if(esquema!=null && (esquema.equalsIgnoreCase("http")||esquema.equalsIgnoreCase("https")||esquema.equalsIgnoreCase("file"))) {
+                    origem=uri.toString();
+                }
+                if(origem!=null){
+                    Image foto=new Image(origem,440,264,true,true,true);ImageView view=new ImageView(foto);view.setFitWidth(200);view.setFitHeight(132);view.setPreserveRatio(true);view.setVisible(false);
                     foto.progressProperty().addListener((o,a,n)->{if(n.doubleValue()>=1&&!foto.isError())view.setVisible(true);});
                     if(foto.getProgress()>=1&&!foto.isError())view.setVisible(true);imagem.getChildren().add(view);
                 }
@@ -808,7 +861,7 @@ public class ClienteVitrineController implements TelaAutenticada {
         Task<UsuarioCliente> tarefa=new Task<>(){
             @Override protected UsuarioCliente call(){return autenticacao.atualizarPerfil(atual,nome,telefone,localEntrega);}
         };
-        tarefa.setOnSucceeded(e->{raiz.setDisable(false);usuario=tarefa.getValue();saudacao.setText("Olá, "+usuario.getNome()+"!");atualizarEndereco();simularDesconto();});
+        tarefa.setOnSucceeded(e->{raiz.setDisable(false);usuario=tarefa.getValue();saudacao.setText("Olá, "+usuario.getNome()+"!");atualizarIdentificacao();atualizarEndereco();simularDesconto();});
         tarefa.setOnFailed(e->{raiz.setDisable(false);Throwable erro=tarefa.getException();
             avisar(Alert.AlertType.WARNING,"Perfil não salvo",erro instanceof IllegalArgumentException?erro.getMessage():"Verifique a conexão e tente novamente.");});
         iniciar(tarefa);
@@ -818,11 +871,63 @@ public class ClienteVitrineController implements TelaAutenticada {
         String valor=usuario.getCliente().getEndereco();
         endereco.setText(entrega.isSelected()?(valor==null||valor.isBlank()?"Nenhum endereço cadastrado. Informe seu endereço em Meu perfil.":valor):local.isSelected()?"Consuma seu pedido no local.":"Retire seu pedido no balcão.");
     }
+    private void atualizarIdentificacao() {
+        if (usuario == null) return;
+        String nome = usuario.getNome();
+        String email = usuario.getEmail();
+        String prefixo = email == null || !email.contains("@") ? null : email.substring(0, email.indexOf('@'));
+        boolean nomePadrao = nome == null || nome.isBlank() || (prefixo != null && nome.equalsIgnoreCase(prefixo));
+        String telefone = usuario.getCliente().getWhatsapp();
+        boolean necessario = nomePadrao || telefone == null || telefone.isBlank();
+        identificacaoCheckout.setVisible(necessario);
+        identificacaoCheckout.setManaged(necessario);
+        apelidoCheckout.setText(nomePadrao ? "" : nome);
+        whatsappCheckout.setText(telefone == null ? "" : telefone);
+    }
     private TipoEntrega modalidade(){return entrega.isSelected()?TipoEntrega.ENTREGA:local.isSelected()?TipoEntrega.LOCAL:TipoEntrega.RETIRADA;}
     @FXML private void finalizar(){
         if(carrinho.isEmpty()||usuario==null||descontoAtual==null||(descontoAtual.total().signum()>0 && formaPagamento.getValue()==null))return;
         TipoEntrega tipo=modalidade();
         if (entregaInvalida()) return;
+        if (identificacaoCheckout.isVisible()) {
+            String nome = apelidoCheckout.getText() == null ? "" : apelidoCheckout.getText().strip();
+            String telefone = whatsappCheckout.getText() == null ? "" : whatsappCheckout.getText().strip();
+            if (nome.isEmpty()) {
+                avisar(Alert.AlertType.WARNING,"Identificação","Informe como você quer ser chamado.");
+                return;
+            }
+            String email = usuario.getEmail();
+            if (email != null && email.contains("@") && nome.equalsIgnoreCase(email.substring(0, email.indexOf('@')))) {
+                avisar(Alert.AlertType.WARNING,"Identificação","Escolha um apelido diferente do prefixo do e-mail.");
+                return;
+            }
+            try { WhatsAppLinkService.normalizarTelefone(telefone); }
+            catch (IllegalArgumentException erro) {
+                avisar(Alert.AlertType.WARNING,"Identificação","Informe um WhatsApp válido com DDD.");
+                return;
+            }
+            UsuarioCliente atual = usuario;
+            painelCheckout.setDisable(true);
+            Task<UsuarioCliente> salvar = new Task<>() {
+                @Override protected UsuarioCliente call() {
+                    return autenticacao.atualizarPerfil(atual, nome, telefone, atual.getCliente().getEndereco());
+                }
+            };
+            salvar.setOnSucceeded(e -> {
+                painelCheckout.setDisable(false);
+                usuario = salvar.getValue();
+                saudacao.setText("Olá, " + usuario.getNome() + "!");
+                atualizarIdentificacao();
+                atualizarEndereco();
+                finalizar();
+            });
+            salvar.setOnFailed(e -> {
+                painelCheckout.setDisable(false);
+                avisar(Alert.AlertType.WARNING,"Identificação não salva","Confira os dados e a conexão e tente novamente.");
+            });
+            iniciar(salvar);
+            return;
+        }
         Pedido pedido = pedidoAtual();
         pedido.setFormaPagamento(formaPagamento.getValue());
         if(descontoAtual.total().signum()==0)pedido.setFormaPagamento(null);

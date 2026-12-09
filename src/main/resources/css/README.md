@@ -7,6 +7,7 @@ Folhas de estilo que definem a apresentação visual das telas.
 Mantenha as responsabilidades desta camada separadas das demais e consulte os arquivos relacionados antes de alterações.
 
 O painel administrativo destaca atrasos por meio da pseudoclasse `:atrasado`.
+As folhas compartilhadas usam a paleta vermelha, dourada, marrom e creme; a vitrine inclui estilos para os chips, a sacola e a identificação.
 
 ## Explore as subpastas e arquivos
 

@@ -1,6 +1,6 @@
 # Ui K'Fomi — Salgaderia Pro
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-v1.9.0-8b4513)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-v2.0.0-8b4513)
 ![Java](https://img.shields.io/badge/Java-17%2B-orange)
 ![JavaFX](https://img.shields.io/badge/JavaFX-21-blue)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1)
@@ -9,6 +9,25 @@
 Projeto livre da **Ui K'fomi**, startup de Maranguape, Ceará, dedicada a soluções digitais para o setor de alimentação. Este repositório reúne o sistema integrado, incluindo os módulos de autenticação e agenda.
 
 Sistema desktop para uma salgaderia, com login único, vitrine de pedidos, agenda de contatos e painel administrativo de vendas e estoque. O projeto adota **Java 17**, **JavaFX 21**, **MySQL** com **JDBC puro**, pool HikariCP e arquitetura **MVC + Service + DAO**, sem ORM.
+
+## Como Executar em 1 Comando
+
+Com Java 17+, Maven e MySQL 8 em execução, configure previamente
+`src/main/resources/database.local.properties` (arquivo não versionado) com
+`url=jdbc:mysql://localhost:3306/salgaderia_db`, `user` e `password`. O usuário
+MySQL precisa ter permissão para criar o banco e suas tabelas. Depois, na raiz:
+
+```bash
+mvn javafx:run
+```
+
+Em um banco novo, o inicializador cadastra as contas de demonstração
+**admin / admin123** e **cliente@uikfomi.com / cliente123**. Elas só são
+criadas quando a tabela de usuários está vazia; uma instalação existente
+mantém suas contas. Essas credenciais são exclusivamente para desenvolvimento,
+não para produção. Para bancos antigos, faça backup antes da inicialização:
+o inicializador adiciona colunas ausentes, mas não corrige tipos ou restrições
+divergentes.
 
 ## Índice
 
@@ -196,10 +215,10 @@ A aplicação abre na tela única de login. Em caso de falha, verifique se o ser
 
 | Login da aplicação | Senha inicial | Perfil | Destino após login |
 |---|---|---|---|
-| `root` | `toor` | `CLIENTE` | Vitrine de pedidos |
-| `toor` | `root` | `ADMIN` | Seleção de módulos |
+| `cliente@uikfomi.com` | `cliente123` | `CLIENTE` | Vitrine de pedidos |
+| `admin` | `admin123` | `ADMIN` | Seleção de módulos |
 
-As credenciais só correspondem às **sementes iniciais**, desde que ainda não tenham sido alteradas no banco. O schema as insere inicialmente em texto puro para desenvolvimento; após um login bem-sucedido, `AutenticacaoServiceImpl.login()` converte a senha legada para PBKDF2. Novos cadastros usam PBKDF2. Não use essas contas ou senhas em produção; reexecutar o schema **não redefine** as senhas existentes.
+As credenciais só correspondem às **sementes iniciais** criadas pelo inicializador quando a tabela de usuários está vazia. O inicializador usa BCrypt; novos cadastros usam PBKDF2. Instalações antigas podem manter as contas legadas `root` e `toor`. Não use as credenciais de demonstração em produção; a reinicialização **não redefine** senhas existentes.
 
 > **Segurança:** este é um projeto de desenvolvimento/estudo. A interface verifica o perfil e algumas operações consultam o administrador no banco, mas os serviços ainda recebem objetos de usuário fornecidos pelo chamador. É necessária uma sessão autenticada não falsificável e uma revisão de autorização antes de expor o sistema a clientes ou APIs não confiáveis.
 
