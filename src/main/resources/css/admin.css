@@ -1,6 +1,6 @@
-/* Painel administrativo complementa global.css — UI K'Fomi Premium v2.2.0 */
-.admin-root { -fx-background-color: #FAF8F5; }
-.admin-sidebar { -fx-background-color: linear-gradient(180deg, #3E2723 0%, #2D1B16 100%); -fx-padding: 30 20; }
+/* Painel administrativo complementa global.css — UI K'Fomi Premium v2.3.0 */
+.admin-root { -fx-background-color: #FDFBF7; }
+.admin-sidebar { -fx-background-color: linear-gradient(from 0% 0% to 0% 100%, #3E2723, #2D1B16); -fx-padding: 30 20; }
 .admin-brand { -fx-text-fill: #FFE4D6; -fx-font-weight: 800; -fx-font-size: 16px; -fx-letter-spacing: 1; }
 .admin-sidebar-caption { -fx-text-fill: #D4A894; -fx-font-size: 13px; }
 .admin-menu { -fx-background-color: transparent; -fx-text-fill: #FFF4EE; -fx-alignment: CENTER_LEFT; -fx-padding: 14 16; -fx-background-radius: 10; -fx-font-weight: 600; -fx-font-size: 14px; }
@@ -9,20 +9,20 @@
 .admin-scroll { -fx-background-color: transparent; -fx-background: transparent; }
 .admin-card { -fx-background-color: #FFFFFF; -fx-background-radius: 20; -fx-border-color: #E5E7EB; -fx-border-radius: 20; -fx-border-width: 1; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.07), 16, 0.08, 0, 3); }
 .admin-card:hover { -fx-border-color: #D32F2F; -fx-effect: dropshadow(gaussian, rgba(211,47,47,0.12), 20, 0.1, 0, 5); }
-.admin-subtitulo { -fx-font-size: 19px; -fx-font-weight: 700; -fx-text-fill: #1F2937; }
+.admin-subtitulo { -fx-font-size: 19px; -fx-font-weight: 700; -fx-text-fill: #3E2723; }
 .admin-valor { -fx-font-size: 24px; -fx-font-weight: 800; -fx-text-fill: #D32F2F; }
-.admin-empty { -fx-background-color: #FFFFFF; -fx-background-radius: 16; -fx-border-color: #E5E7EB; -fx-border-radius: 16; -fx-border-width: 1; -fx-padding: 40; -fx-text-fill: #4B5563; -fx-alignment: center; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.05), 12, 0.06, 0, 2); }
-.admin-produto { -fx-background-color: #FFFFFF; -fx-border-color: #E5E7EB; -fx-border-radius: 12; -fx-background-radius: 12; -fx-border-width: 1; -fx-text-fill: #1F2937; -fx-padding: 18; -fx-alignment: CENTER_LEFT; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.04), 8, 0.04, 0, 1); }
+.admin-empty { -fx-background-color: #FFFFFF; -fx-background-radius: 16; -fx-border-color: #E5E7EB; -fx-border-radius: 16; -fx-border-width: 1; -fx-padding: 40; -fx-text-fill: #5D4037; -fx-alignment: center; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.05), 12, 0.06, 0, 2); }
+.admin-produto { -fx-background-color: #FFFFFF; -fx-border-color: #E5E7EB; -fx-border-radius: 12; -fx-background-radius: 12; -fx-border-width: 1; -fx-text-fill: #3E2723; -fx-padding: 18; -fx-alignment: CENTER_LEFT; -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.04), 8, 0.04, 0, 1); }
 .admin-produto:hover { -fx-border-color: #D32F2F; -fx-effect: dropshadow(gaussian, rgba(211,47,47,0.1), 12, 0.08, 0, 3); }
 .table-row-cell { -fx-background-color: #FFFFFF; }
-.table-row-cell:odd { -fx-background-color: #FAF8F5; }
+.table-row-cell:odd { -fx-background-color: #FDFBF7; }
 .table-row-cell.estoque-baixo { -fx-background-color: #FEF2F2; }
 .table-row-cell.estoque-baixo .text { -fx-fill: #991B1B; -fx-font-weight: 600; }
 .table-row-cell.estoque-baixo:selected { -fx-background-color: #FECACA; }
 .table-row-cell:selected { -fx-background-color: #FFFBEB; }
-.table-view .column-header { -fx-background-color: #FAF8F5; -fx-border-color: transparent transparent #E5E7EB transparent; -fx-border-width: 0 0 1 0; }
+.table-view .column-header { -fx-background-color: #FDFBF7; -fx-border-color: transparent transparent #E5E7EB transparent; -fx-border-width: 0 0 1 0; }
 .table-view .column-header .label { -fx-text-fill: #3E2723; -fx-font-weight: 700; -fx-font-size: 13px; }
-.table-view .cell { -fx-text-fill: #1F2937; -fx-font-size: 13px; -fx-padding: 10 12; }
+.table-view .cell { -fx-text-fill: #3E2723; -fx-font-size: 13px; -fx-padding: 10 12; }
 .admin-notificacao {
     -fx-background-color: #FFFBEB;
     -fx-text-fill: #92400E;
@@ -44,7 +44,7 @@
     -fx-background-radius: 0 8 8 0;
 }
 .preparo-titulo, .preparo-instrucoes {
-    -fx-text-fill: #1F2937;
+    -fx-text-fill: #3E2723;
     -fx-font-weight: 700;
 }
 

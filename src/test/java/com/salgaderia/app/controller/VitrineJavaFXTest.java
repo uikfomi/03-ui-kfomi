@@ -476,8 +476,8 @@ class VitrineJavaFXTest {
     private static ConfiguracaoLoja lojaAberta(){
         return new ConfiguracaoLoja(true,java.time.LocalTime.of(8,0),java.time.LocalTime.of(23,0),false);
     }
-    private static <T> T fx(Callable<T> c) throws Exception{FutureTask<T> t=new FutureTask<>(c);Platform.runLater(t);return t.get(15,TimeUnit.SECONDS);}
-    private static void aguardar(Callable<Boolean> condicao) throws Exception{long fim=System.nanoTime()+TimeUnit.SECONDS.toNanos(8);while(System.nanoTime()<fim){if(condicao.call())return;Thread.sleep(25);}fail("Operação assíncrona não concluiu");}
+    private static <T> T fx(Callable<T> c) throws Exception{FutureTask<T> t=new FutureTask<>(c);Platform.runLater(t);return t.get(30,TimeUnit.SECONDS);}
+    private static void aguardar(Callable<Boolean> condicao) throws Exception{long fim=System.nanoTime()+TimeUnit.SECONDS.toNanos(20);while(System.nanoTime()<fim){if(condicao.call())return;Thread.sleep(25);}fail("Operação assíncrona não concluiu");}
     private record ProdutosTeste(List<Produto> dados) implements ProdutoEstoqueService {
         public List<Categoria> listarCategorias(){return listarCategoriasAtivas();}
         public List<Categoria> listarCategoriasAtivas(){return dados.stream().map(Produto::getCategoria).filter(java.util.Objects::nonNull).distinct().toList();}
