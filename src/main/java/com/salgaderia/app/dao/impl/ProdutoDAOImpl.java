@@ -35,6 +35,12 @@ public class ProdutoDAOImpl implements ProdutoDAO {
             List<Produto> produtos=new ArrayList<>(); while(rs.next()) produtos.add(mapear(rs)); return produtos;
         }
     }
+    @Override public Set<Long> listarIdsDisponiveis(Connection c) throws SQLException {
+        try (PreparedStatement ps=c.prepareStatement("SELECT id FROM produtos WHERE disponivel_venda=TRUE");
+             ResultSet rs=ps.executeQuery()) {
+            Set<Long> ids=new HashSet<>(); while(rs.next()) ids.add(rs.getLong(1)); return ids;
+        }
+    }
     @Override public boolean atualizarEstoque(Connection c,long id,BigDecimal estoque) throws SQLException {
         if (estoque == null || estoque.signum()<0) throw new IllegalArgumentException("Estoque inválido");
         try (PreparedStatement ps=c.prepareStatement("UPDATE produtos SET estoque_atual=? WHERE id=?")) { ps.setBigDecimal(1,estoque); ps.setLong(2,id); return ps.executeUpdate()==1; }

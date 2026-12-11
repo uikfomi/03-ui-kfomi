@@ -310,8 +310,7 @@ public class ClienteVitrineController implements TelaAutenticada {
         long catalogo=geracaoProdutos;
         Task<OperacaoAtual> tarefa=new Task<>(){
             @Override protected OperacaoAtual call(){
-                return new OperacaoAtual(consultarOperacao.get(),produtosService.listar().stream()
-                        .filter(Produto::isDisponivelVenda).map(Produto::getId).collect(java.util.stream.Collectors.toSet()),consultarBairros.get());
+                return new OperacaoAtual(consultarOperacao.get(),produtosService.listarIdsDisponiveis(),consultarBairros.get());
             }
         };
         tarefa.setOnSucceeded(e->{

@@ -9,5 +9,6 @@ public interface ProdutoDAO {
     boolean excluir(Connection conexao, long id) throws SQLException;
     Optional<Produto> buscarPorId(Connection conexao, long id, boolean bloquear) throws SQLException;
     List<Produto> listar(Connection conexao) throws SQLException;
+    Set<Long> listarIdsDisponiveis(Connection conexao) throws SQLException;
     boolean atualizarEstoque(Connection conexao, long id, java.math.BigDecimal quantidade) throws SQLException;
 }

@@ -72,6 +72,7 @@ public class ProdutoEstoqueServiceImpl implements ProdutoEstoqueService {
         lista.forEach(p -> p.setOpcionais(opcoes.getOrDefault(p.getId(), List.of())));
         return lista;
     });}
+    @Override public Set<Long> listarIdsDisponiveis(){return ConnectionFactory.executarEmTransacao(produtos::listarIdsDisponiveis);}
     @Override public List<Produto> listarEstoqueBaixo(){return listar().stream().filter(Produto::isEstoqueBaixo).toList();}
     @Override public void entradaLote(long produtoId,long fornecedorId,BigDecimal quantidade,String observacao){movimentar(produtoId,fornecedorId,quantidade,observacao,true);}
     @Override public void registrarPerda(long produtoId,BigDecimal quantidade,String observacao){movimentar(produtoId,null,quantidade,observacao,false);}
