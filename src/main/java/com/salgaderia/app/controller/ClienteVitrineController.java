@@ -8,8 +8,6 @@ import com.salgaderia.app.model.enums.StatusPedido;
 import com.salgaderia.app.model.enums.TipoEntrega;
 import com.salgaderia.app.model.enums.FormaPagamento;
 import com.salgaderia.app.model.enums.StatusPagamento;
-import com.salgaderia.app.dao.CupomDAO;
-import com.salgaderia.app.dao.impl.CupomDAOImpl;
 import com.salgaderia.app.service.*;
 import com.salgaderia.app.service.desconto.Cupom;
 import com.salgaderia.app.service.impl.*;
@@ -19,7 +17,6 @@ import com.salgaderia.app.service.desconto.ContextoDesconto;
 import com.salgaderia.app.service.impl.AutenticacaoServiceImpl;
 import com.salgaderia.app.service.cozinha.EtapaCozinha;
 import com.salgaderia.app.service.pix.PixPagamentoService;
-import com.salgaderia.app.util.ConnectionFactory;
 import com.salgaderia.app.util.Navegacao;
 import com.salgaderia.app.util.FotoAvaliacaoUi;
 import com.salgaderia.app.util.PixPainel;
@@ -31,7 +28,6 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.nio.file.Path;
-import java.sql.SQLException;
 import java.text.NumberFormat;
 import java.text.Normalizer;
 import java.time.LocalDateTime;
@@ -104,6 +100,7 @@ public class ClienteVitrineController implements TelaAutenticada {
     private final ProdutoEstoqueService produtosService;
     private final PedidoVendaService pedidosService;
     private final AvaliacaoService avaliacoesService;
+    private final CupomService cuponsService;
     private final ClubeService clube;
     private final AutenticacaoService autenticacao;
     private final GamificacaoService gamificacao;
@@ -168,7 +165,15 @@ public class ClienteVitrineController implements TelaAutenticada {
                              ClubeService clube,GamificacaoService gamificacao,PixPagamentoService pagamentosPix,
                              java.util.function.Supplier<ConfiguracaoLoja> consultarOperacao,
                              java.util.function.Supplier<List<BairroEntrega>> consultarBairros, AutenticacaoService autenticacao) {
+        this(produtos,pedidos,avaliacoes,clube,gamificacao,pagamentosPix,consultarOperacao,consultarBairros,autenticacao,new CupomServiceImpl());
+    }
+    ClienteVitrineController(ProdutoEstoqueService produtos,PedidoVendaService pedidos,AvaliacaoService avaliacoes,
+                             ClubeService clube,GamificacaoService gamificacao,PixPagamentoService pagamentosPix,
+                             java.util.function.Supplier<ConfiguracaoLoja> consultarOperacao,
+                             java.util.function.Supplier<List<BairroEntrega>> consultarBairros, AutenticacaoService autenticacao,
+                             CupomService cuponsService) {
         this.autenticacao=Objects.requireNonNull(autenticacao);
+        this.cuponsService=Objects.requireNonNull(cuponsService);
         this.consultarBairros=Objects.requireNonNull(consultarBairros);
         this.consultarOperacao=Objects.requireNonNull(consultarOperacao);
         this.produtosService=Objects.requireNonNull(produtos);this.pedidosService=Objects.requireNonNull(pedidos);this.avaliacoesService=Objects.requireNonNull(avaliacoes);
@@ -479,14 +484,7 @@ public class ClienteVitrineController implements TelaAutenticada {
         if (carregandoCupons) return;
         carregandoCupons = true;
         Task<List<Cupom>> tarefa = new Task<>() {
-            @Override protected List<Cupom> call() {
-                try (var conexao = ConnectionFactory.getConnection()) {
-                    CupomDAO dao = new CupomDAOImpl();
-                    return dao.listarAtivos(conexao);
-                } catch (SQLException e) {
-                    throw new RuntimeException(e);
-                }
-            }
+            @Override protected List<Cupom> call() { return cuponsService.listarDisponiveis(); }
         };
         tarefa.setOnSucceeded(e -> {
             carregandoCupons = false;
