@@ -24,3 +24,14 @@ jobs:
 
       - name: Compilar e testar
         run: ./mvnw -B clean test
+
+      - name: Instalar Xvfb
+        run: sudo apt-get update && sudo apt-get install -y xvfb
+
+      - name: Testar telas JavaFX
+        env:
+          SALGADERIA_TESTE_JAVAFX: 'true'
+        run: >-
+          xvfb-run -a ./mvnw -B
+          -Dtest=TelasJavaFXTest,AgendaJavaFXTest,VitrineJavaFXTest,AdminDashboardJavaFXTest
+          test
