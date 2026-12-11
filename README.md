@@ -70,7 +70,7 @@ divergentes.
 - Agendamentos são opcionais e devem estar no futuro e dentro do expediente de Maranguape (`America/Fortaleza`); não há despacho automático. O termômetro usa uma estimativa simples de cinco minutos por pedido ativo, não uma previsão garantida.
 - Itens de comanda usam quantidades inteiras, respeitam o bloqueio de venda e continuam baixando estoque no lançamento. A divisão igual distribui os centavos restantes entre as primeiras pessoas; os pagamentos são registrados individualmente por valor ou item. A venda entra no financeiro ao quitar o saldo, sem nova baixa de estoque. Comanda vazia pode ser fechada sem gerar venda.
 - **Descontos não cumulativos:** entre combo (10% sobre os itens do combo), cupom, fidelidade (5% após três pedidos reais entregues), cento (12% nos itens elegíveis a partir de 100 salgados) e desconto VIP (15%), vale o melhor abatimento único sobre os itens elegíveis. Frete grátis VIP é um benefício separado. Brindes ou pontos não substituem o desconto VIP, e um cupom percentual só o substitui se for mais vantajoso. Caixas por orçamento têm preço fechado e não recebem abatimento adicional nem contam para o valor mínimo de cupons. Para o cento, categorias com “salgad”, “frit” ou “assad” no nome são elegíveis, exceto “bebid” ou “doc”, sem distinção de caixa e acentos. Vendas de PDV identificadas também contam para a fidelidade.
-- Os cupons `UIKFOMI10` (10%) e `FESTA15` (15% a partir de R$ 80) são exemplos iniciais. Cupons inválidos, inativos ou abaixo do mínimo bloqueiam a finalização até correção ou remoção. O sistema revalida preços, elegibilidade e desconto ao finalizar; alterações exigem nova conferência.
+- Os cupons `UIKFOMI10` (10%), `FESTA15` (15% a partir de R$ 80), `BEMVINDO10` (10%) e `IFCE15` (15% a partir de R$ 25) são exemplos iniciais. Cupons inválidos, inativos ou abaixo do mínimo bloqueiam a finalização até correção ou remoção. O sistema revalida preços, elegibilidade e desconto ao finalizar; alterações exigem nova conferência.
 - Finalização, itens, baixa física e movimentações compartilham uma transação JDBC. Na vitrine e no PDV, produtos liberados podem ser vendidos mesmo com saldo zero. Se houver saldo, a venda baixa apenas a quantidade física disponível; o cancelamento repõe somente a baixa registrada. Lotes, perdas e comandas continuam controlando o estoque físico.
 - Produtos são criados com estoque zero. Use **Entrada de lote** para registrar unidades recebidas de um fornecedor ou altere explicitamente o estoque físico em **Editar produto** para gerar um ajuste. O saldo numérico permanece restrito à administração.
 - Uma avaliação só é aceita quando há pedido `ENTREGUE` do cliente contendo o produto. O acesso aos controles administrativos é restrito ao perfil de administrador na interface.
@@ -85,7 +85,7 @@ divergentes.
 
 ### Logística de entrega
 
-- Em **Bairros & Taxas de Entrega**, cadastre, edite ou desative bairros. A migração traz quatro referências iniciais: **Centro** (R$ 3,00 / 25 min), **Outrabanda** (R$ 5,00 / 35 min), **Parque Iracema** (R$ 6,00 / 40 min) e **Urucará** (R$ 7,00 / 45 min). Revise a cobertura antes de abrir a vitrine.
+- Em **Bairros & Taxas de Entrega**, cadastre, edite ou desative bairros. A instalação manual traz quatro referências iniciais: **Centro** (R$ 3,00 / 25 min), **Outrabanda** (R$ 5,00 / 35 min), **Parque Iracema** (R$ 6,00 / 40 min) e **Urucará** (R$ 7,00 / 45 min). O inicializador automático usa **Novo Parque Iracema** (R$ 0,00 / 30 min) como referência inicial. Revise a cobertura antes de abrir a vitrine.
 - No checkout, **Entrega** exige endereço cadastrado e bairro ativo. **Outro bairro / Fora da área** bloqueia a entrega e orienta a retirar no local. O **Modo Chuva / Horário de Pico**, em **Status da Loja**, soma por padrão R$ 2,00 e 15 min às entregas novas. Frete grátis VIP ou da Roleta, quando aplicado, cobre também o acréscimo. Taxa e prazo são revalidados ao confirmar, e mudanças exigem nova conferência.
 - Cadastre parceiros em **Entregadores Parceiros**. Na fila, **Despachar entrega** aceita apenas parceiros ativos, grava o vínculo e guarda o nome informado no momento do despacho. **Meus Pedidos** exibe o parceiro em rota. Se a notificação estiver ativada e o cliente tiver telefone, o aplicativo abre a mensagem de WhatsApp preenchida; o operador confirma o envio.
 - O **Resumo de Repasses por Entregador**, no **Financeiro**, conta entregas concluídas com parceiro no período do relatório (pela data de criação do pedido) e soma as taxas cobradas. Entregas de frete grátis contam com taxa zero; pedidos cancelados, PIX de demonstração e entregas históricas sem vínculo não entram. O resumo não registra pagamentos de repasse.
@@ -163,6 +163,7 @@ mysql -u root -p < database/scripts/etapa15_operacao_loja.sql
 mysql -u root -p < database/scripts/etapa16_cadastro_caixa_clube_vip.sql
 mysql -u root -p < database/scripts/etapa17_personalizacao_entrega.sql
 mysql -u root -p < database/scripts/etapa18_logistica_entregadores_chuva.sql
+mysql -u root -p < database/scripts/etapa19_retencao_caixa.sql
 ```
 
 **Execute as migrações na ordem e somente uma vez.** Embora o schema inicial use `IF NOT EXISTS`, os scripts de migração usam `ALTER TABLE` não idempotente. Antes de atualizar um banco existente, faça backup, confira quais migrações já foram aplicadas e revise dados legados; DDL no MySQL pode causar commit implícito. Usuários clientes antigos sem contato vinculado e fornecedores sem os campos adicionais precisam de saneamento manual. Consulte [as notas de persistência](docs/etapa4-persistencia.md).
@@ -336,6 +337,7 @@ Os comentários descrevem a responsabilidade de cada item.
 │   │   ├── etapa16_cadastro_caixa_clube_vip.sql  # Migra o cadastro por e-mail, os filtros da caixa e o plano VIP único.
 │   │   ├── etapa17_personalizacao_entrega.sql  # Cria opcionais e registra categorias ativas, instruções do pedido e mínimo de entrega.
 │   │   ├── etapa18_logistica_entregadores_chuva.sql  # Adiciona bairros, entregadores, prazos e configuração de chuva/pico.
+│   │   ├── etapa19_retencao_caixa.sql  # Cria favoritos, lotes de pontos e campos de retenção/pagamento.
 │   │   ├── etapa4_migracao.sql  # Migração de contatos, usuários e custos históricos.
 │   │   ├── etapa8_pdv.sql  # Colunas de origem e pagamento do PDV.
 │   │   ├── etapa9_descontos.sql  # Cupons e registro de descontos por pedido.

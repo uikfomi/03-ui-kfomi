@@ -19,6 +19,7 @@ Revise o conteúdo e a ordem das migrações; instruções ALTER podem não ser 
 | [etapa16_cadastro_caixa_clube_vip.sql](etapa16_cadastro_caixa_clube_vip.sql) | Migra o cadastro por e-mail, os filtros da caixa e o plano VIP único. |
 | [etapa17_personalizacao_entrega.sql](etapa17_personalizacao_entrega.sql) | Cria opcionais e registra categorias ativas, instruções do pedido e mínimo de entrega. |
 | [etapa18_logistica_entregadores_chuva.sql](etapa18_logistica_entregadores_chuva.sql) | Adiciona bairros, entregadores, prazos e configuração de chuva/pico. |
+| [etapa19_retencao_caixa.sql](etapa19_retencao_caixa.sql) | Cria favoritos, lotes de pontos e campos de retenção/pagamento. |
 | [etapa4_migracao.sql](etapa4_migracao.sql) | Migração de contatos, usuários e custos históricos. |
 | [etapa8_pdv.sql](etapa8_pdv.sql) | Colunas de origem e pagamento do PDV. |
 | [etapa9_descontos.sql](etapa9_descontos.sql) | Cupons e registro de descontos por pedido. |
@@ -40,6 +41,7 @@ database/scripts/  # Contém o schema e os scripts SQL de evolução da persist�
 ├── etapa16_cadastro_caixa_clube_vip.sql  # Migra o cadastro por e-mail, os filtros da caixa e o plano VIP único.
 ├── etapa17_personalizacao_entrega.sql  # Cria opcionais e registra categorias ativas, instruções do pedido e mínimo de entrega.
 ├── etapa18_logistica_entregadores_chuva.sql  # Adiciona bairros, entregadores, prazos e configuração de chuva/pico.
+├── etapa19_retencao_caixa.sql  # Cria favoritos, lotes de pontos e campos de retenção/pagamento.
 ├── etapa4_migracao.sql  # Migração de contatos, usuários e custos históricos.
 ├── etapa8_pdv.sql  # Colunas de origem e pagamento do PDV.
 ├── etapa9_descontos.sql  # Cupons e registro de descontos por pedido.
