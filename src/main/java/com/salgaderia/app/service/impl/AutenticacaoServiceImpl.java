@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 import java.sql.SQLException;
 public class AutenticacaoServiceImpl implements AutenticacaoService {
+    private static final int TAMANHO_MINIMO_SENHA = 8;
     private final ContatoDAO contatos; private final UsuarioDAO usuarios;
     public AutenticacaoServiceImpl(){this(new ContatoDAOImpl());}
     private AutenticacaoServiceImpl(ContatoDAO contatos){this(contatos,new UsuarioDAOImpl(contatos));}
@@ -27,7 +28,8 @@ public class AutenticacaoServiceImpl implements AutenticacaoService {
             "[a-z0-9_+%'-]+(?:\\.[a-z0-9_+%'-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?");
 
     @Override public UsuarioCliente cadastrar(String email,String senha){
-        String login=normalizarEmail(email);
+        String login=validarEmailCadastro(email);
+        validarSenhaCadastro(senha);
         String nome=prefixo(login);
         Cliente cliente=new Cliente(null,nome,null,null,null,null,null);
         UsuarioCliente usuario=new UsuarioCliente(null,nome,login,Senhas.gerar(senha),true,cliente,login);
@@ -42,11 +44,15 @@ public class AutenticacaoServiceImpl implements AutenticacaoService {
         cliente.setId(ids[0]);usuario.setId(ids[1]);return usuario;
     }
 
-    private static String normalizarEmail(String email){
+    public static String validarEmailCadastro(String email){
         String valor=email==null?"":email.strip().toLowerCase(Locale.ROOT);
         if(valor.length()>254||valor.indexOf('@')>64||!EMAIL.matcher(valor).matches())
             throw new IllegalArgumentException("Informe um e-mail válido.");
         return valor;
+    }
+    public static void validarSenhaCadastro(String senha){
+        if(senha==null||senha.isBlank()||senha.codePointCount(0,senha.length())<TAMANHO_MINIMO_SENHA)
+            throw new IllegalArgumentException("A senha deve ter pelo menos "+TAMANHO_MINIMO_SENHA+" caracteres e não pode ficar em branco.");
     }
     private static String prefixo(String email){return email.substring(0,email.indexOf('@'));}
 

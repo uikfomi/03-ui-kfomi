@@ -53,6 +53,13 @@ public class LoginController {
     @FXML private void cadastrar() {
         String email = cadastroEmail.getText();
         String novaSenha = cadastroSenha.getText();
+        try {
+            AutenticacaoServiceImpl.validarEmailCadastro(email);
+            AutenticacaoServiceImpl.validarSenhaCadastro(novaSenha);
+        } catch (IllegalArgumentException erro) {
+            avisar(Alert.AlertType.WARNING, "Confira os dados", erro.getMessage());
+            return;
+        }
         executar(new Task<Usuario>() {
             @Override protected Usuario call() { return autenticacao.cadastrar(email,novaSenha); }
         }, usuario -> {
