@@ -103,17 +103,6 @@ public final class DatabaseInitializer {
         return "jdbc:mysql://" + uri.getRawAuthority() + "/" + PARAMETROS;
     }
 
-    /** Cria apenas o banco vazio; não inicializa nem migra suas tabelas. */
-    static void criarBancoSeNecessario(Properties configuracao) throws SQLException {
-        String servidor = urlServidor(configuracao.getProperty("url"));
-        try (Connection conexao = DriverManager.getConnection(servidor,
-                configuracao.getProperty("user", ""), configuracao.getProperty("password", ""));
-             var comando = conexao.createStatement()) {
-            comando.execute("CREATE DATABASE IF NOT EXISTS salgaderia_db "
-                    + "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-        }
-    }
-
     /** Aplica o schema consolidado extraído de SHOW CREATE TABLE ao banco selecionado. */
     static void criarTabelasEColunas(Connection conexao) throws SQLException, IOException {
         String schema;
