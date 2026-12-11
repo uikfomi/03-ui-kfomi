@@ -203,10 +203,12 @@ public class ClienteVitrineController implements TelaAutenticada {
         });
         formaPagamento.valueProperty().addListener((o,a,n)->{atualizarCheckout();atualizarPix();});
         raiz.sceneProperty().addListener((obs, anterior, cena)->{
-            if(cena==null){atualizacaoPedidos.stop();contagemCupons.stop();atualizacaoLoja.stop();geracaoLoja++;geracaoPedidos++;return;}
+            if(cena==null){pausarAtualizacoes();return;}
             cena.windowProperty().addListener((o, velha, janela)->{
-                if(janela==null){atualizacaoPedidos.stop();contagemCupons.stop();atualizacaoLoja.stop();geracaoLoja++;geracaoPedidos++;}
-                else janela.showingProperty().addListener((x,era,visivel)->{if(!visivel){atualizacaoPedidos.stop();contagemCupons.stop();atualizacaoLoja.stop();geracaoLoja++;geracaoPedidos++;}});
+                if(janela==null){pausarAtualizacoes();}
+                else janela.showingProperty().addListener((x,era,visivel)->{
+                    if(visivel)retomarAtualizacoes();else pausarAtualizacoes();
+                });
             });
         });
         ToggleGroup grupo=new ToggleGroup();retirada.setToggleGroup(grupo);entrega.setToggleGroup(grupo);local.setToggleGroup(grupo);retirada.setSelected(true);
@@ -285,6 +287,15 @@ public class ClienteVitrineController implements TelaAutenticada {
         if (!(usuario instanceof UsuarioCliente cliente) || !cliente.isAtivo()) throw new SecurityException("Acesso restrito a clientes ativos");
         this.usuario=cliente;saudacao.setText("Olá, "+usuario.getNome()+"!");atualizarIdentificacao();atualizarEndereco();atualizarCarrinho();carregarProdutos();
         carregarCupons();carregarCuponsDisponiveis();carregarCarteira();contagemCupons.playFromStart();atualizarLoja();atualizacaoLoja.playFromStart();
+    }
+    private void pausarAtualizacoes(){
+        atualizacaoPedidos.stop();contagemCupons.stop();atualizacaoLoja.stop();
+        geracaoLoja++;geracaoPedidos++;
+    }
+    private void retomarAtualizacoes(){
+        if(usuario==null)return;
+        contagemCupons.play();atualizarLoja();atualizacaoLoja.play();
+        if("pedidos".equals(painelAtual)){atualizarPedidos(false);atualizacaoPedidos.play();}
     }
     private void atualizarLoja(){
         if (System.nanoTime()-ultimoRelogioCarteira>=30_000_000_000L) carregarCarteira();
@@ -388,7 +399,7 @@ public class ClienteVitrineController implements TelaAutenticada {
     }
     @FXML private void mostrarClube(){
         if(usuario==null)return;
-        atualizacaoPedidos.stop();geracaoPedidos++;mostrarPainel(painelClube);
+        painelAtual="clube";atualizacaoPedidos.stop();geracaoPedidos++;mostrarPainel(painelClube);
         long geracao=++geracaoClube;conteudoClube.getChildren().setAll(textoClube("Carregando Clube VIP…"));
         UsuarioCliente cliente=usuario;
         Task<DadosClube> tarefa=new Task<>(){@Override protected DadosClube call(){return new DadosClube(clube.vitrine(cliente),gamificacao.perfil(cliente));}};

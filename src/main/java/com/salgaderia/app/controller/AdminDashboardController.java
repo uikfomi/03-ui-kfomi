@@ -97,12 +97,19 @@ public class AdminDashboardController implements TelaAutenticada {
         notificarStatus.setSelected(true);notificarStatus.setId("notificar-status");
         notificacoes.setCycleCount(Timeline.INDEFINITE);
         raiz.sceneProperty().addListener((obs,anterior,cena)->{
-            if(cena==null){notificacoesAtivas=false;notificacoes.stop();return;}
+            if(cena==null){pausarNotificacoes();return;}
             cena.windowProperty().addListener((o,velha,janela)->{
-                if(janela==null){notificacoesAtivas=false;notificacoes.stop();}
-                else janela.showingProperty().addListener((x,era,visivel)->{if(!visivel){notificacoesAtivas=false;notificacoes.stop();}});
+                if(janela==null){pausarNotificacoes();}
+                else janela.showingProperty().addListener((x,era,visivel)->{
+                    if(visivel)retomarNotificacoes();else pausarNotificacoes();
+                });
             });
         });
+    }
+    private void pausarNotificacoes(){notificacoesAtivas=false;notificacoes.stop();}
+    private void retomarNotificacoes(){
+        if(usuario==null||notificacoesAtivas)return;
+        notificacoesAtivas=true;atualizarNotificacoes();conciliarPix();notificacoes.play();
     }
     @Override public void definirUsuario(Usuario usuario){
         if(usuario==null||!usuario.isAtivo()||!usuario.podeAcessarPainelGerencial())throw new SecurityException("Acesso gerencial restrito");
