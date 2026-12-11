@@ -85,9 +85,9 @@ public class ClienteVitrineController implements TelaAutenticada {
     @FXML private FlowPane galeriaFotos;
     @FXML private Label mensagemFotos;
     @FXML private VBox painelVitrine, painelPedidos, listaPedidos, itensCarrinho;
-    @FXML private VBox painelClube, conteudoClube;
+    @FXML private VBox painelClube, conteudoClube, painelCupons, painelFavoritos, secoesContainer;
     @FXML private PixPainel pixCheckout;
-    @FXML private ScrollPane rolagemProdutos;
+    @FXML private ScrollPane rolagemProdutos, carrosselScroll;
     @FXML private RadioButton retirada, entrega, local;
     @FXML private CheckBox agendar;
     @FXML private DatePicker dataAgendamento;
@@ -95,10 +95,15 @@ public class ClienteVitrineController implements TelaAutenticada {
     @FXML private Button finalizar;
     @FXML private FlowPane cuponsVitrine;
     @FXML private FlowPane cuponsCheckout;
+    @FXML private FlowPane carrosselCards, cuponsPainel, listaFavoritos;
     @FXML private Label mensagemCuponsVitrine;
     @FXML private Label mensagemCuponsCheckout;
+    @FXML private HBox bottomNav;
+    @FXML private Button navInicio, navCupons, navSacola, navFavoritos, navPedidos;
+    @FXML private VBox carrosselSection;
     private List<com.salgaderia.app.service.desconto.Cupom> cuponsDisponiveis = List.of();
     private boolean carregandoCupons;
+    private String painelAtual = "vitrine";
     private final ProdutoEstoqueService produtosService;
     private final PedidoVendaService pedidosService;
     private final AvaliacaoService avaliacoesService;
@@ -262,6 +267,7 @@ public class ClienteVitrineController implements TelaAutenticada {
         carregarCuponsDisponiveis();
         janela.show(); janela.centerOnScreen();
     }
+    @FXML private void verSacola() { abrirSacola(); }
     @Override public void definirUsuario(Usuario usuario) {
         if (!(usuario instanceof UsuarioCliente cliente) || !cliente.isAtivo()) throw new SecurityException("Acesso restrito a clientes ativos");
         this.usuario=cliente;saudacao.setText("Olá, "+usuario.getNome()+"!");atualizarIdentificacao();atualizarEndereco();atualizarCarrinho();carregarProdutos();
@@ -343,12 +349,16 @@ public class ClienteVitrineController implements TelaAutenticada {
         else ocultar(orientacaoCartao);
         finalizar.setDisable(descontoAtual==null||(descontoAtual.total().signum()>0 && formaPagamento.getValue()==null)||configuracao==null||(fechada&&!agendar.isSelected())||falta.signum()>0||entregaInvalida());
     }
-    @FXML private void mostrarVitrine(){atualizacaoPedidos.stop();geracaoPedidos++;mostrarPainel(painelVitrine);simularDesconto();}
-    @FXML private void mostrarPedidos(){mostrarPainel(painelPedidos);carregarCarteira();carregarPedidos();atualizacaoPedidos.playFromStart();}
+    @FXML private void mostrarVitrine(){ painelAtual = "vitrine"; atualizacaoPedidos.stop(); geracaoPedidos++; mostrarPainel(painelVitrine); simularDesconto(); atualizarBottomNav(); }
+    @FXML private void mostrarPedidos(){ painelAtual = "pedidos"; mostrarPainel(painelPedidos); carregarCarteira(); carregarPedidos(); atualizacaoPedidos.playFromStart(); atualizarBottomNav(); }
+    @FXML private void mostrarFavoritos(){ painelAtual = "favoritos"; atualizacaoPedidos.stop(); geracaoPedidos++; mostrarPainel(painelFavoritos); carregarFavoritos(); atualizarBottomNav(); }
+    @FXML private void abrirPainelCupons(){ painelAtual = "cupons"; atualizacaoPedidos.stop(); geracaoPedidos++; mostrarPainel(painelCupons); carregarCuponsDisponiveis(); atualizarBottomNav(); }
     private void mostrarPainel(VBox visivel){
-        painelVitrine.setVisible(visivel==painelVitrine);painelVitrine.setManaged(visivel==painelVitrine);
-        painelPedidos.setVisible(visivel==painelPedidos);painelPedidos.setManaged(visivel==painelPedidos);
-        painelClube.setVisible(visivel==painelClube);painelClube.setManaged(visivel==painelClube);
+        painelVitrine.setVisible(visivel==painelVitrine); painelVitrine.setManaged(visivel==painelVitrine);
+        painelPedidos.setVisible(visivel==painelPedidos); painelPedidos.setManaged(visivel==painelPedidos);
+        painelClube.setVisible(visivel==painelClube); painelClube.setManaged(visivel==painelClube);
+        painelCupons.setVisible(visivel==painelCupons); painelCupons.setManaged(visivel==painelCupons);
+        painelFavoritos.setVisible(visivel==painelFavoritos); painelFavoritos.setManaged(visivel==painelFavoritos);
     }
 
     @FXML private void mostrarClube(){
@@ -715,6 +725,129 @@ public class ClienteVitrineController implements TelaAutenticada {
         if (!temOpcionais) card.getChildren().add(observacao);
         return card;
     }
+    private Node cardProdutoHorizontal(Produto produto) {
+        HBox card = new HBox(16);
+        card.getStyleClass().add("produto-card-horizontal");
+        boolean disponivel = produto.isDisponivelVenda();
+        if (!disponivel) card.getStyleClass().add("produto-card-horizontal-indisponivel");
+
+        // Imagem à direita
+        StackPane imgPane = new StackPane();
+        imgPane.getStyleClass().add("card-h-imagem");
+        imgPane.setMinWidth(96);
+        imgPane.setPrefWidth(96);
+        imgPane.setMaxWidth(96);
+        imgPane.setMinHeight(96);
+        imgPane.setPrefHeight(96);
+        imgPane.setMaxHeight(96);
+
+        Label fallback = new Label("🍔");
+        fallback.getStyleClass().add("card-h-imagem-fallback");
+        imgPane.getChildren().add(fallback);
+
+        String url = produto.getUrlImagem();
+        if (url != null && !url.isBlank()) {
+            try {
+                String caminho = url.trim();
+                URI uri = URI.create(caminho);
+                String esquema = uri.getScheme();
+                String origem = null;
+                if (caminho.startsWith("/images/")) {
+                    java.net.URL recurso = ClienteVitrineController.class.getResource(caminho);
+                    if (recurso != null) origem = recurso.toExternalForm();
+                } else if (esquema != null && (esquema.equalsIgnoreCase("http") || esquema.equalsIgnoreCase("https") || esquema.equalsIgnoreCase("file"))) {
+                    origem = uri.toString();
+                }
+                if (origem != null) {
+                    Image foto = new Image(origem, 200, 200, true, true, true);
+                    ImageView view = new ImageView(foto);
+                    view.setFitWidth(96);
+                    view.setFitHeight(96);
+                    view.setPreserveRatio(false);
+                    view.setVisible(false);
+                    foto.progressProperty().addListener((o, a, n) -> { if (n.doubleValue() >= 1 && !foto.isError()) view.setVisible(true); });
+                    if (foto.getProgress() >= 1 && !foto.isError()) view.setVisible(true);
+                    imgPane.getChildren().add(view);
+                }
+            } catch (IllegalArgumentException ignored) { }
+        }
+
+        // Info à esquerda
+        VBox info = new VBox(6);
+        info.getStyleClass().add("card-h-info");
+        HBox.setHgrow(info, Priority.ALWAYS);
+
+        Label nome = new Label(produto.getNome());
+        nome.getStyleClass().add("card-h-nome");
+        nome.setWrapText(true);
+
+        Label descricao = new Label(produto.getDescricao() == null || produto.getDescricao().isBlank() ? "Sem descrição" : produto.getDescricao());
+        descricao.getStyleClass().add("card-h-descricao");
+        descricao.setWrapText(true);
+        descricao.setMaxHeight(40);
+
+        // Meta: estrelas + disponibilidade
+        HBox meta = new HBox(10);
+        meta.getStyleClass().add("card-h-meta");
+        meta.setAlignment(Pos.CENTER_LEFT);
+
+        BigDecimal media = medias.get(produto.getId());
+        Label estrelas = new Label(media == null ? "Sem avaliações" : "★ " + String.format(BR, "%.1f", media));
+        estrelas.getStyleClass().add("card-h-estrelas");
+
+        Label estoque = new Label(disponivel ? "Disponível" : "Indisponível no momento");
+        estoque.getStyleClass().add(disponivel ? "card-h-disponivel" : "card-h-indisponivel");
+        estoque.setWrapText(true);
+
+        meta.getChildren().addAll(estrelas, estoque);
+
+        Label preco = new Label("A partir de " + moeda(produto.getPrecoVenda()));
+        preco.getStyleClass().add("card-h-preco");
+
+        info.getChildren().addAll(nome, descricao, meta, preco);
+
+        // Ações à direita
+        VBox acoes = new VBox(8);
+        acoes.getStyleClass().add("card-h-acoes");
+        acoes.setAlignment(Pos.CENTER_RIGHT);
+
+        boolean temOpcionais = !produto.getOpcionais().isEmpty();
+        Button btnEscolher = new Button(temOpcionais ? "+ Escolher" : "+ Adicionar");
+        btnEscolher.getStyleClass().add("card-h-btn-escolher");
+        btnEscolher.setDisable(!disponivel);
+        btnEscolher.setOnAction(e -> personalizarProduto(produto));
+
+        Button btnComentar = new Button("💬 Comentar" + (media == null ? "" : " · ★ " + String.format(BR, "%.1f", media)));
+        btnComentar.getStyleClass().add("card-h-btn-comentar");
+        btnComentar.setDisable(!disponivel);
+        btnComentar.setOnAction(e -> abrirComentarios(produto));
+
+        Button btnFoto = new Button("📷 Foto");
+        btnFoto.getStyleClass().add("card-h-btn-foto");
+        btnFoto.setDisable(!disponivel);
+        btnFoto.setOnAction(e -> {
+            FileChooser fc = new FileChooser();
+            fc.setTitle("Selecionar foto da avaliação");
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Fotos JPEG ou PNG", "*.jpg", "*.jpeg", "*.png", "*.JPG", "*.JPEG", "*.PNG"));
+            var arquivo = fc.showOpenDialog(raiz.getScene().getWindow());
+            if (arquivo != null) avaliar(produto, arquivo.toPath());
+        });
+
+        acoes.getChildren().addAll(btnEscolher, btnComentar, btnFoto);
+
+        // Clique no card inteiro abre personalização
+        card.setOnMouseClicked(e -> {
+            if (!disponivel || e.getButton() != javafx.scene.input.MouseButton.PRIMARY || !(e.getTarget() instanceof Node alvo)) return;
+            for (Node atual = alvo; atual != null && atual != card; atual = atual.getParent()) {
+                if (atual instanceof ButtonBase) return;
+            }
+            personalizarProduto(produto);
+        });
+        card.setCursor(javafx.scene.Cursor.HAND);
+
+        card.getChildren().addAll(info, imgPane, acoes);
+        return card;
+    }
     private void personalizarProduto(Produto produto) {
         ButtonType incluir = new ButtonType("Adicionar ao carrinho", ButtonBar.ButtonData.OK_DONE);
         Dialog<ButtonType> dialog = personalizar(produto.getNome(), incluir);
@@ -889,7 +1022,7 @@ public class ClienteVitrineController implements TelaAutenticada {
         };
     }
 
-    private void atualizarCarrinho(){
+    @FXML private void atualizarCarrinho(){
         itensCarrinho.getChildren().clear();BigDecimal soma=BigDecimal.ZERO;long qtd=0;
         for(var entrada:carrinho.entrySet()){
             List<PedidoItem> itens=entrada.getValue();
@@ -1172,6 +1305,40 @@ public class ClienteVitrineController implements TelaAutenticada {
         }
         return card;
     }
+    private void carregarFavoritos() {
+        if (listaFavoritos == null || usuario == null) return;
+        listaFavoritos.getChildren().clear();
+
+        if (favoritos.isEmpty()) {
+            Label vazio = new Label("Nenhum favorito ainda. Toque no coração de um item do cardápio.");
+            vazio.getStyleClass().add("estado-vitrine");
+            listaFavoritos.getChildren().add(vazio);
+            return;
+        }
+
+        List<Produto> favs = produtos.stream()
+                .filter(p -> favoritos.contains(p.getId()))
+                .toList();
+
+        for (Produto p : favs) {
+            listaFavoritos.getChildren().add(cardProdutoHorizontal(p));
+        }
+    }
+    private void atualizarBottomNav() {
+        if (bottomNav == null) return;
+        Button[] botoes = {navInicio, navCupons, navSacola, navFavoritos, navPedidos};
+        String[] painéis = {"vitrine", "cupons", "sacola", "favoritos", "pedidos"};
+
+        for (int i = 0; i < botoes.length; i++) {
+            Button btn = botoes[i];
+            if (btn == null) continue;
+            if (painéis[i].equals(painelAtual)) {
+                btn.getStyleClass().add("nav-btn-ativo");
+            } else {
+                btn.getStyleClass().remove("nav-btn-ativo");
+            }
+        }
+    }
     private void cancelarPedido(long id) {
         Alert confirmar = new Alert(Alert.AlertType.CONFIRMATION, "Cancelar o pedido #" + id + "?", ButtonType.CANCEL, ButtonType.OK);
         confirmar.initOwner(raiz.getScene().getWindow()); confirmar.setHeaderText("Cancelar pedido");
@@ -1201,6 +1368,7 @@ public class ClienteVitrineController implements TelaAutenticada {
         RoletaUi.abrir(raiz.getScene().getWindow(),id,vip(pedido),()->gamificacao.girar(cliente,id),()->gamificacao.girarExtra(cliente,id));
         carregarCupons();
     }
+    @FXML private void repetirUltimoPedido(){ pedirDeSempre(); }
     @FXML private void pedirDeSempre(){
         if(usuario==null)return;raiz.setDisable(true);
         Task<List<PedidoItem>> tarefa=new Task<>(){@Override protected List<PedidoItem> call(){return pedidosService.repetirUltimoPedido(usuario);}};

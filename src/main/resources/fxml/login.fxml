@@ -2,47 +2,48 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.image.*?>
 <?import javafx.scene.layout.*?>
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.salgaderia.app.controller.LoginController">
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.salgaderia.app.controller.LoginController" styleClass="login-page">
     <left>
-        <VBox prefWidth="360" spacing="20" alignment="CENTER_LEFT" styleClass="brand-panel">
-            <ImageView fitWidth="180" fitHeight="180" preserveRatio="true">
+        <VBox prefWidth="400" spacing="24" alignment="CENTER_LEFT" styleClass="brand-panel">
+            <ImageView fitWidth="200" fitHeight="200" preserveRatio="true" styleClass="login-logo-img">
                 <image><Image url="@../images/logo-uikfomi.jpg" /></image>
             </ImageView>
             <Label text="UI K'FOMI" styleClass="brand-name" />
             <Label text="Bateu a fome, chama Ui K'Fomi!" wrapText="true" styleClass="brand-title" />
+            <Label text="Salgaderia Artesanal &amp; Delivery" wrapText="true" styleClass="brand-subtitle" />
             <Label text="Seus pedidos e sua gestão em um só lugar." wrapText="true" styleClass="brand-description" />
         </VBox>
     </left>
     <center>
-        <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" style="-fx-background-color: transparent; -fx-background: transparent;">
+        <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" styleClass="login-scroll">
             <content>
-                <VBox alignment="CENTER" spacing="20" styleClass="page">
-                    <VBox maxWidth="480" spacing="18" styleClass="card">
-                        <Label text="Bem-vindo(a)!" styleClass="title" />
-                        <Label text="Entre na sua conta ou faça seu cadastro." wrapText="true" styleClass="subtitle" />
-                        <TabPane fx:id="abas" tabClosingPolicy="UNAVAILABLE">
+                <VBox alignment="CENTER" spacing="24" styleClass="login-page-content">
+                    <VBox maxWidth="440" spacing="20" styleClass="card login-card">
+                        <Label text="Bem-vindo(a) de volta!" styleClass="title login-title" />
+                        <Label text="Entre na sua conta para acessar seus pedidos, favoritos e benefícios exclusivos." wrapText="true" styleClass="subtitle login-subtitle" />
+                        <TabPane fx:id="abas" tabClosingPolicy="UNAVAILABLE" styleClass="login-tabpane">
                             <tabs>
                                 <Tab text="Entrar">
                                     <content>
-                                        <VBox spacing="10" style="-fx-padding: 20 0 0 0;">
+                                        <VBox spacing="12" style="-fx-padding: 16 0 8 0;">
                                             <Label text="E-mail ou login" styleClass="field-label" />
                                             <TextField fx:id="login" promptText="Seu e-mail ou login" accessibleText="E-mail ou login" />
                                             <Label text="Senha" styleClass="field-label" />
                                             <PasswordField fx:id="senha" promptText="Sua senha" accessibleText="Senha" onAction="#entrar" />
                                             <TextField fx:id="senhaVisivel" promptText="Sua senha" accessibleText="Senha visível" onAction="#entrar" />
                                             <CheckBox fx:id="mostrarSenha" text="Mostrar senha" />
-                                            <Button text="Entrar" maxWidth="Infinity" onAction="#entrar" styleClass="button-primary" />
+                                            <Button text="Entrar" maxWidth="Infinity" onAction="#entrar" styleClass="button-primary login-btn-primary" />
                                         </VBox>
                                     </content>
                                 </Tab>
                                 <Tab text="Criar conta">
                                     <content>
-                                        <VBox spacing="8" style="-fx-padding: 20 0 0 0;">
+                                        <VBox spacing="10" style="-fx-padding: 16 0 8 0;">
                                             <Label text="E-mail" styleClass="field-label" />
                                             <TextField fx:id="cadastroEmail" promptText="voce@exemplo.com" accessibleText="E-mail do cadastro" />
                                             <Label text="Senha" styleClass="field-label" />
                                             <PasswordField fx:id="cadastroSenha" promptText="Crie sua senha" accessibleText="Senha do cadastro" onAction="#cadastrar" />
-                                            <Button text="Criar conta de cliente" maxWidth="Infinity" onAction="#cadastrar" styleClass="button-primary" />
+                                            <Button text="Criar conta de cliente" maxWidth="Infinity" onAction="#cadastrar" styleClass="button-primary login-btn-primary" />
                                         </VBox>
                                     </content>
                                 </Tab>
