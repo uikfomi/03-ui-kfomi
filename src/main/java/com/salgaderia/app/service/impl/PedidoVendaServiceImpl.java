@@ -56,6 +56,7 @@ public class PedidoVendaServiceImpl implements PedidoVendaService {
         return ConnectionFactory.executarEmTransacao(c->pedidos.listarDoCliente(c,usuario));
     }
     @Override public List<PedidoFila> listarFila(){return ConnectionFactory.executarEmTransacao(pedidos::listarFila);}
+    @Override public List<PedidoNotificacao> listarPendentesParaNotificacao(){return ConnectionFactory.executarEmTransacao(pedidos::listarPendentesParaNotificacao);}
     @Override public long contarFilaCozinha(){return ConnectionFactory.executarEmTransacao(pedidos::contarFilaCozinha);}
     @Override public List<PedidoItem> repetirUltimoPedido(UsuarioCliente usuario){
         if(usuario==null||usuario.getId()==null||!usuario.isAtivo())throw new IllegalArgumentException("Cliente autenticado obrigatório");

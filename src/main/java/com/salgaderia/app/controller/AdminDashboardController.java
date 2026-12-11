@@ -117,12 +117,12 @@ public class AdminDashboardController implements TelaAutenticada {
     }
     private void atualizarNotificacoes(){
         if(!notificacoesAtivas||consultaNotificacoes)return;consultaNotificacoes=true;
-        Task<List<PedidoFila>> tarefa=new Task<>(){@Override protected List<PedidoFila> call(){return pedidos.listarFila();}};
+        Task<List<PedidoNotificacao>> tarefa=new Task<>(){@Override protected List<PedidoNotificacao> call(){return pedidos.listarPendentesParaNotificacao();}};
         tarefa.setOnSucceeded(e->{consultaNotificacoes=false;if(!notificacoesAtivas)return;
-            List<PedidoFila> pendentes=tarefa.getValue().stream().filter(p->p.status()==StatusPedido.PENDENTE && p.statusPagamento()!=StatusPagamento.AGUARDANDO_CARTAO).toList();
+            List<PedidoNotificacao> pendentes=tarefa.getValue();
             badgePendentes.setText("Pedidos pendentes: "+pendentes.size());
             boolean mudou=false;
-            for(PedidoFila pedido:pendentes)if(pedidosConhecidos.add(pedido.id())&&!primeiraConsulta){
+            for(PedidoNotificacao pedido:pendentes)if(pedidosConhecidos.add(pedido.id())&&!primeiraConsulta){
                 mudou=true;
                 if(alertasRecentes.getChildren().size()==1 && alertasRecentes.getChildren().get(0) instanceof Label l && l.getText().equals("Nenhum alerta recente."))alertasRecentes.getChildren().clear();
                 String aviso=(pedido.pixReal()?"PIX confirmado · pedido #":pedido.pixDemonstracao()?"Pedido simulado #":"Novo pedido #")+pedido.id();

@@ -125,6 +125,21 @@ public class PedidoDAOImpl implements PedidoDAO {
                 g.telefone,g.agendado,g.pagamento,"DEMO".equals(g.provedor),"MERCADO_PAGO".equals(g.provedor),g.entregador,g.preparo,g.prazo,g.bairro,g.cartaoApp,g.forma,g.taxa));
         return resultado;
     }
+    @Override public java.util.List<PedidoNotificacao> listarPendentesParaNotificacao(Connection c) throws SQLException {
+        String sql="SELECT p.id,COALESCE(ct.nome,u.nome,'Cliente') cliente,p.pix_provedor FROM pedidos p "
+                + "JOIN usuarios u ON u.id=p.usuario_id LEFT JOIN contatos ct ON ct.id=p.contato_id "
+                + "WHERE p.origem='VITRINE' AND u.perfil='CLIENTE' AND p.status='PENDENTE' "
+                + "AND p.status_pagamento NOT IN ('AGUARDANDO_PIX','AGUARDANDO_CARTAO') ORDER BY p.criado_em,p.id";
+        try (PreparedStatement ps=c.prepareStatement(sql);ResultSet rs=ps.executeQuery()) {
+            java.util.List<PedidoNotificacao> pendentes=new java.util.ArrayList<>();
+            while(rs.next()) {
+                String provedor=rs.getString("pix_provedor");
+                pendentes.add(new PedidoNotificacao(rs.getLong("id"),rs.getString("cliente"),
+                        "DEMO".equals(provedor),"MERCADO_PAGO".equals(provedor)));
+            }
+            return pendentes;
+        }
+    }
     @Override public void registrarPdv(Connection c,long id,com.salgaderia.app.model.enums.FormaPagamento forma,BigDecimal recebido,BigDecimal troco) throws SQLException {
         try(PreparedStatement ps=c.prepareStatement("UPDATE pedidos SET origem='PDV',status='ENTREGUE',status_pagamento='PAGO',pago_em=NOW(),forma_pagamento=?,valor_recebido=?,troco=? WHERE id=? AND status='PENDENTE'")){
             ps.setString(1,forma.name());ps.setBigDecimal(2,recebido);ps.setBigDecimal(3,troco);ps.setLong(4,id);if(ps.executeUpdate()!=1)throw new SQLException("Venda PDV não atualizada");

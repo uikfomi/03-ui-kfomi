@@ -9,6 +9,7 @@ import com.salgaderia.app.model.enums.TipoEntrega;
 public interface PedidoDAO {
     java.util.List<Pedido> listarDoCliente(Connection c, com.salgaderia.app.model.UsuarioCliente cliente) throws SQLException;
     java.util.List<com.salgaderia.app.model.PedidoFila> listarFila(Connection c) throws SQLException;
+    java.util.List<com.salgaderia.app.model.PedidoNotificacao> listarPendentesParaNotificacao(Connection c) throws SQLException;
     void registrarPdv(Connection c,long id,com.salgaderia.app.model.enums.FormaPagamento forma,BigDecimal recebido,BigDecimal troco) throws SQLException;
     java.util.Map<String,BigDecimal> produtosMaisVendidos(Connection c,java.time.LocalDateTime inicio,java.time.LocalDateTime fim) throws SQLException;
     java.util.Map<String,BigDecimal> receitaPorCategoria(Connection c,java.time.LocalDateTime inicio,java.time.LocalDateTime fim) throws SQLException;

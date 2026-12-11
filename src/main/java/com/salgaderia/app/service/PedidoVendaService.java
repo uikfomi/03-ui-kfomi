@@ -3,6 +3,14 @@ import com.salgaderia.app.model.Pedido;
 public interface PedidoVendaService {
     java.util.List<Pedido> listarDoCliente(com.salgaderia.app.model.UsuarioCliente usuario);
     java.util.List<com.salgaderia.app.model.PedidoFila> listarFila();
+    /** Consulta leve usada pelo polling de notificações; não carrega itens nem endereços. */
+    default java.util.List<com.salgaderia.app.model.PedidoNotificacao> listarPendentesParaNotificacao() {
+        return listarFila().stream()
+                .filter(p -> p.status()==com.salgaderia.app.model.enums.StatusPedido.PENDENTE)
+                .filter(p -> p.statusPagamento()!=com.salgaderia.app.model.enums.StatusPagamento.AGUARDANDO_CARTAO)
+                .map(p -> new com.salgaderia.app.model.PedidoNotificacao(p.id(),p.cliente(),p.pixDemonstracao(),p.pixReal()))
+                .toList();
+    }
     long finalizarPdv(Pedido pedido,com.salgaderia.app.model.enums.FormaPagamento forma,java.math.BigDecimal recebido);
     /** Compartilhado pelas vendas de PDV e vitrine; grava e baixa estoque atomicamente. */
     long finalizar(Pedido pedido);
