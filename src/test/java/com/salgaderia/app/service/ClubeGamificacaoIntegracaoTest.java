@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ClubeGamificacaoIntegracaoTest {
     @Test void clubePreservaCotacaoAtivaRenovaCancelaERecalculaCheckout() throws Exception {
         try(var fixture=new Cenario()){
-            var admin=new UsuarioAdmin(2L,"Admin","toor","não usada",true);
+            var admin=VendaTeste.adminAtivo();
             var clube=new ClubeServiceImpl();
             var cliente=fixture.cliente();
             var planos=clube.vitrine(cliente).planos();
@@ -76,11 +76,19 @@ class ClubeGamificacaoIntegracaoTest {
 
     @Test void mensalidadeLegadaMantemReferenciaEValorMasAtivaBeneficioVip(){
         try(var fixture=new Cenario()){
-            var admin=new UsuarioAdmin(2L,"Admin","toor","não usada",true);
+            var admin=VendaTeste.adminAtivo();
             var servico=new ClubeServiceImpl();var cliente=fixture.cliente();
             long idVip=servico.vitrine(cliente).planos().get(0).id();
             long idLegado=ConnectionFactory.executarEmTransacao(c->{
                 var dao=new ClubeDAOImpl();
+                if (dao.listarPlanos(c,false).stream().noneMatch(p->!p.ativo())) {
+                    try (var ps=c.prepareStatement(
+                            "INSERT INTO planos_assinatura(nome,descricao,mensalidade,desconto_percentual,ativo) VALUES (?,?,?,?,FALSE) ON DUPLICATE KEY UPDATE ativo=FALSE")) {
+                        ps.setString(1,"Plano legado (teste)");ps.setString(2,"Plano inativo usado nos testes");
+                        ps.setBigDecimal(3,new BigDecimal("19.90"));ps.setBigDecimal(4,new BigDecimal("5.00"));
+                        ps.executeUpdate();
+                    }
+                }
                 var legado=dao.listarPlanos(c,false).stream().filter(p->!p.ativo()).findFirst().orElseThrow();
                 dao.prepararAssinatura(c,cliente.getId(),idVip);
                 dao.abrirMensalidade(c,cliente.getId(),legado);

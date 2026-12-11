@@ -7,6 +7,7 @@ import com.salgaderia.app.model.*;
 import com.salgaderia.app.service.impl.AutenticacaoServiceImpl;
 import com.salgaderia.app.service.impl.PedidoVendaServiceImpl;
 import com.salgaderia.app.service.pix.PixPagamentoService;
+import com.salgaderia.app.util.ConnectionFactory;
 import java.sql.Connection;
 import java.time.*;
 
@@ -21,6 +22,19 @@ final class VendaTeste {
         var usuario=auth.cadastrar(prefixo+"@example.test",senha);
         contato.setId(usuario.getCliente().getId());
         return auth.atualizarPerfil(usuario,nome,contato.getWhatsapp(),contato.getEndereco());
+    }
+
+    static UsuarioAdmin adminAtivo() {
+        return ConnectionFactory.executarEmTransacao(c -> {
+            try (var ps = c.prepareStatement(
+                    "SELECT id,nome,login,senha FROM usuarios WHERE perfil='ADMIN' AND ativo=TRUE ORDER BY id LIMIT 1");
+                 var rs = ps.executeQuery()) {
+                if (!rs.next())
+                    throw new IllegalStateException("É necessário um administrador ativo para o teste");
+                return new UsuarioAdmin(rs.getLong("id"), rs.getString("nome"), rs.getString("login"),
+                        rs.getString("senha"), true);
+            }
+        });
     }
 
     static long bairroCentro() {

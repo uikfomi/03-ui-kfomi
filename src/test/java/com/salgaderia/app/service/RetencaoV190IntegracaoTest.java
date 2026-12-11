@@ -19,8 +19,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @EnabledIfEnvironmentVariable(named="SALGADERIA_TESTE_MYSQL",matches="true")
 class RetencaoV190IntegracaoTest {
-    private static final UsuarioAdmin ADMIN = new UsuarioAdmin(2L,"Admin","toor","não usada",true);
-
     @Test void favoritosIsoladosEResgateConsomeLotesMaisAntigosSemUsarExpirados() throws Exception {
         try (var f = new Cenario()) {
             var ana=f.cliente();var bia=f.cliente();
@@ -84,14 +82,15 @@ class RetencaoV190IntegracaoTest {
     @Test void cartaoAppCaixaEValorLiquidoNaoDuplicamCredito() {
         try (var f = new Cenario()) {
             var cliente=f.cliente();
+            var admin=VendaTeste.adminAtivo();
             var data=LocalDate.now(InteligenciaComercialService.FUSO);
-            var antes=f.comercial.fechamento(ADMIN,data,data);
+            var antes=f.comercial.fechamento(admin,data,data);
             long pendente=f.vendas.finalizar(f.compra(cliente,FormaPagamento.CARTAO_APP,TipoEntrega.RETIRADA));
             assertEquals(StatusPagamento.AGUARDANDO_CARTAO, f.vendas.listarFila().stream().filter(p -> p.id()==pendente).findFirst().orElseThrow().statusPagamento());
             assertThrows(IllegalStateException.class,() -> f.vendas.transicionar(pendente,StatusPedido.PREPARANDO));
             assertEquals(0,f.saldo(cliente));
-            f.vendas.confirmarCartaoApp(pendente,ADMIN);
-            assertThrows(IllegalArgumentException.class,() -> f.vendas.confirmarCartaoApp(pendente,ADMIN));
+            f.vendas.confirmarCartaoApp(pendente,admin);
+            assertThrows(IllegalArgumentException.class,() -> f.vendas.confirmarCartaoApp(pendente,admin));
             assertThrows(IllegalArgumentException.class,() -> f.vendas.cancelarDoCliente(cliente,pendente));
             assertEquals(10,f.saldo(cliente));
             f.entregar(pendente);
@@ -111,7 +110,7 @@ class RetencaoV190IntegracaoTest {
             f.vendas.despachar(emRota,parceiro);f.vendas.transicionar(emRota,StatusPedido.ENTREGUE);
             assertEquals(33,f.saldo(cliente));
 
-            var depois=f.comercial.fechamento(ADMIN,data,data);
+            var depois=f.comercial.fechamento(admin,data,data);
             assertEquals(new BigDecimal("10.99"),total(depois,"Cartão App").subtract(total(antes,"Cartão App")));
             assertEquals(new BigDecimal("10.99"),total(depois,"Dinheiro").subtract(total(antes,"Dinheiro")));
             assertEquals(new BigDecimal("13.99"),total(depois,"Maquininha na Entrega").subtract(total(antes,"Maquininha na Entrega")));
@@ -124,27 +123,28 @@ class RetencaoV190IntegracaoTest {
     @Test void radarRevalidaInatividadeEGeraVolta10ExclusivoSemDuplicar() {
         try (var f = new Cenario()) {
             var ana=f.cliente();var vip=f.cliente();
+            var admin=VendaTeste.adminAtivo();
             long venda=f.pagar(ana,FormaPagamento.DINHEIRO);
-            assertTrue(f.comercial.radar(ADMIN).stream().noneMatch(c -> c.usuarioId()==ana.getId()));
+            assertTrue(f.comercial.radar(admin).stream().noneMatch(c -> c.usuarioId()==ana.getId()));
             ConnectionFactory.executarEmTransacao(c -> {
                 executar(c,"UPDATE pedidos SET criado_em=NOW()-INTERVAL 11 DAY WHERE id=?",venda);return null;
             });
             var clube=new ClubeServiceImpl();
             clube.solicitar(vip,clube.vitrine(vip).planos().get(0).id());
-            clube.confirmar(ADMIN,vip.getId(),clube.vitrine(vip).pendencia().id());
-            var radar=f.comercial.radar(ADMIN);
+            clube.confirmar(admin,vip.getId(),clube.vitrine(vip).pendencia().id());
+            var radar=f.comercial.radar(admin);
             assertTrue(radar.stream().anyMatch(c -> c.usuarioId()==vip.getId() && c.vip() && !c.sumido()));
             var sumida=radar.stream().filter(c -> c.usuarioId()==ana.getId()).findFirst().orElseThrow();
             assertTrue(sumida.sumido());
-            var cupom=f.comercial.reativar(ADMIN,sumida);
-            assertEquals(cupom,f.comercial.reativar(ADMIN,sumida));
+            var cupom=f.comercial.reativar(admin,sumida);
+            assertEquals(cupom,f.comercial.reativar(admin,sumida));
             var pedido=f.compra(ana,FormaPagamento.DINHEIRO,TipoEntrega.RETIRADA);
             var cotacao=f.vendas.simular(pedido,"volta10");
             assertEquals(cupom.codigo(),cotacao.cupom());
             assertThrows(IllegalArgumentException.class,() -> f.vendas.simular(f.compra(vip,FormaPagamento.DINHEIRO,TipoEntrega.RETIRADA),"VOLTA10"));
             f.vendas.finalizar(pedido,"VOLTA10",cotacao);
             assertThrows(IllegalArgumentException.class,() -> f.vendas.simular(pedido,"VOLTA10"));
-            assertThrows(IllegalArgumentException.class,() -> f.comercial.reativar(ADMIN,sumida));
+            assertThrows(IllegalArgumentException.class,() -> f.comercial.reativar(admin,sumida));
         }
     }
 

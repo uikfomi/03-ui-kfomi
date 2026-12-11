@@ -118,7 +118,7 @@ class Etapa4IntegracaoTest {
             long idComFoto=avaliacaoId;
             assertTrue(avaliacoes.fotosRecentes().stream().anyMatch(a->a.id()==idComFoto&&a.fotoUrl().equals(avaliacao.getFotoUrl())));
             assertEquals(0,avaliacoes.mediasPorProduto().get(produto.getId()).compareTo(new BigDecimal("5")));
-            Usuario admin=new UsuarioAdmin(2L,"Admin","admin","nao-usada",true);
+            Usuario admin=VendaTeste.adminAtivo();
             assertTrue(avaliacoes.responder(admin,avaliacaoId,"obrigado"));
             var relatorio=new RelatorioFinanceiroServiceImpl().calcular(data.minusHours(1),data.plusHours(1));
             assertTrue(relatorio.faturamentoAposDescontos().compareTo(new BigDecimal("16"))>=0);

@@ -44,7 +44,7 @@ class OperacaoV162IntegracaoTest {
         var cliente=new Cliente(null,"Cliente "+chave,null,null,"85999999999","Rua das Flores",null);
         var usuario=VendaTeste.cadastrar("Cliente teste","oper"+chave,"senha-teste",cliente);
         var produto=new Produto(null,null,"Coxinha "+chave,null,new BigDecimal("5.00"),BigDecimal.ONE,BigDecimal.ZERO,BigDecimal.ZERO,null);
-        var admin=new UsuarioAdmin(2L,"Admin","admin","não utilizada",true);
+        var admin=VendaTeste.adminAtivo();
         var logistica = new LogisticaService();
         String parceiro = "José " + chave;
         logistica.salvar(new Entregador(null, parceiro, null, null, false));
