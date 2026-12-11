@@ -25,9 +25,10 @@ Em um banco novo, o inicializador cadastra as contas de demonstração
 **admin / admin123** e **cliente@uikfomi.com / cliente123**. Elas só são
 criadas quando a tabela de usuários está vazia; uma instalação existente
 mantém suas contas. Essas credenciais são exclusivamente para desenvolvimento,
-não para produção. Para bancos antigos, faça backup antes da inicialização:
-o inicializador adiciona colunas ausentes, mas não corrige tipos ou restrições
-divergentes.
+não para produção. O cardápio de demonstração é semeado uma única vez; produtos
+apagados pelo administrador não são recriados nas inicializações seguintes.
+Para bancos antigos, faça backup antes da inicialização: o inicializador
+adiciona colunas ausentes, mas não corrige tipos ou restrições divergentes.
 
 ## Índice
 

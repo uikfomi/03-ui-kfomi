@@ -37,6 +37,12 @@ class DatabaseInicialSeedIntegracaoTest {
                     assertEquals(2, rs.getInt(1)); assertEquals(4, rs.getInt(2));
                     assertEquals(6, rs.getInt(3)); assertEquals(6, rs.getInt(4));
                 }
+                sql.executeUpdate("DELETE FROM produtos WHERE nome='Coxinha Dourada'");
+                DatabaseInitializer.inicializarBanco(config, nome);
+                try (var rs = sql.executeQuery("SELECT COUNT(*) FROM produtos")) {
+                    assertTrue(rs.next());
+                    assertEquals(5, rs.getInt(1), "A carga inicial não deve recriar produto apagado");
+                }
                 }
             } finally {
                 conexao.setAutoCommit(true);

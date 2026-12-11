@@ -170,6 +170,7 @@ CREATE TABLE IF NOT EXISTS `configuracao_loja` (
   `modo_chuva_ativo` tinyint(1) NOT NULL DEFAULT '0',
   `acrescimo_tempo_chuva_min` int unsigned NOT NULL DEFAULT '15',
   `acrescimo_taxa_chuva` decimal(10,2) NOT NULL DEFAULT '2.00',
+  `cardapio_inicial_aplicado` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
   CONSTRAINT `ck_loja_pedido_minimo` CHECK ((`pedido_minimo_entrega` >= 0)),
   CONSTRAINT `configuracao_loja_chk_1` CHECK ((`id` = 1)),

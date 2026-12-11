@@ -224,7 +224,27 @@ public final class DatabaseInitializer {
             corrigir.setString(2, "%leiah%");
             corrigir.executeUpdate();
         }
-        popularCardapio(conexao);
+        // A carga inicial roda uma única vez. Sem a marca, produtos apagados pelo
+        // administrador seriam recriados a cada reinicialização.
+        if (!cardapioInicialAplicado(conexao)) {
+            popularCardapio(conexao);
+            marcarCardapioInicial(conexao);
+        }
+    }
+
+    private static boolean cardapioInicialAplicado(Connection conexao) throws SQLException {
+        try (var ps = conexao.prepareStatement(
+                "SELECT cardapio_inicial_aplicado FROM configuracao_loja WHERE id=1");
+             var resultado = ps.executeQuery()) {
+            return resultado.next() && resultado.getBoolean(1);
+        }
+    }
+
+    private static void marcarCardapioInicial(Connection conexao) throws SQLException {
+        try (var ps = conexao.prepareStatement(
+                "UPDATE configuracao_loja SET cardapio_inicial_aplicado=TRUE WHERE id=1")) {
+            if (ps.executeUpdate() != 1) throw new SQLException("Configuração inicial não encontrada");
+        }
     }
 
     private static boolean tabelaVazia(Connection conexao, String tabela) throws SQLException {
