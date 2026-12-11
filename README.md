@@ -1,6 +1,6 @@
 # Ui K'Fomi — Salgaderia Pro
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-v2.2.0-8b4513)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-v2.3.3-8b4513)
 ![Java](https://img.shields.io/badge/Java-17%2B-orange)
 ![JavaFX](https://img.shields.io/badge/JavaFX-21-blue)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1)
@@ -52,6 +52,7 @@ divergentes.
 - **Autenticação e cadastro público:** em **Criar conta**, clientes informam apenas e-mail e senha. O e-mail normalizado vira o login e o texto antes do `@` vira o apelido inicial. Em **Meu perfil**, é possível personalizar o apelido e informar WhatsApp e endereço após entrar. Endereço é necessário para escolher **Entrega**; contas antigas e administrativas mantêm o login existente. A tela inicial é escolhida conforme o perfil.
 - **Agenda:** clientes e fornecedores, busca, filtros, cadastro, edição e exclusão. Contatos vinculados a outros registros podem ter a exclusão impedida pelo banco.
 - **Vitrine do cliente:** catálogo em três colunas, sacola em janela modal, comentários e fotos nos cartões, com status **Disponível** ou **Indisponível no momento**, carrinho, combos, caixas misteriosas e galeria de fotos de avaliações. O checkout aceita entrega, retirada ou consumo no local, pagamento e agendamento opcional. Também é possível repetir o último pedido concluído mediante revalidação da disponibilidade de venda.
+- **Apresentação v2.3.3:** carregamento real das telas FXML, fundo sólido, cabeçalho Ui K'Fomi e cardápio inicial com seis produtos ilustrados.
 - **Termômetro da cozinha:** estados visuais de preparo e estimativa informativa baseada na quantidade de pedidos ativos; pedidos futuros indicam que aguardam o horário agendado.
 - **Administração:** PDV com formas de pagamento e troco, fila de pedidos da vitrine, status e horário da loja, bloqueio rápido de produtos, estoque interno, entrada por fornecedor, perdas, indicadores financeiros, gráficos e moderação de avaliações.
 - **Mesas e comandas:** dez mesas, lançamento de itens sem cliente, divisão igual do saldo e pagamentos parciais por valor ou item; a mesa é liberada quando a conta é quitada.

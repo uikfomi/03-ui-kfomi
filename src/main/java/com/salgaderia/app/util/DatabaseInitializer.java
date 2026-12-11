@@ -229,7 +229,13 @@ public final class DatabaseInitializer {
                 ps.executeBatch();
             }
         }
-        if (tabelaVazia(conexao, "produtos")) popularCardapio(conexao);
+        try (var corrigir = conexao.prepareStatement(
+                "UPDATE produtos SET url_imagem=NULL WHERE nome=? AND LOWER(url_imagem) LIKE ?")) {
+            corrigir.setString(1, "Pizza");
+            corrigir.setString(2, "%leiah%");
+            corrigir.executeUpdate();
+        }
+        popularCardapio(conexao);
     }
 
     private static boolean tabelaVazia(Connection conexao, String tabela) throws SQLException {
@@ -242,17 +248,18 @@ public final class DatabaseInitializer {
 
     private static void popularCardapio(Connection conexao) throws SQLException {
         String[][] produtos = {
-                {"Salgados Fritos", "Coxinha Dourada de Frango com Catupiry", "coxinha.jpeg", "8.00", "Mais Pedido"},
+                {"Salgados Fritos", "Coxinha Dourada", "coxinha.jpeg", "8.00", "Mais Pedido"},
                 {"Salgados Fritos", "Pastel Crocante", "pastel.jpeg", "8.00", "Novidade"},
                 {"Pizzas & Assados", "Fatia de Pizza Artesanal", "fatia-pizza.jpeg", "12.00", "Mais Pedido"},
                 {"Pizzas & Assados", "Kalzone Recheado", "kalzone.jpeg", "18.00", "Novidade"},
-                {"Combos & Encomendas", "Combo Estudante 10 Bolinhas + Refrigerante", "combo-estudante.jpg", "25.00", "Serve 2 pessoas"},
+                {"Combos & Encomendas", "Combo Estudante", "combo-estudante.jpg", "25.00", "Serve 2 pessoas"},
                 {"Combos & Encomendas", "Cento de Salgados para Festa", "cento-festa.jpg", "100.00", "Serve 2 pessoas"}
         };
         try (var categoria = conexao.prepareStatement("INSERT IGNORE INTO categorias(nome) VALUES (?)");
              var inserir = conexao.prepareStatement("""
-                     INSERT INTO produtos(categoria_id,nome,preco_venda,custo_producao,estoque_atual,estoque_minimo,url_imagem,etiqueta_destaque)
-                     SELECT id,?,?,0,0,0,?,? FROM categorias WHERE nome=?
+                     INSERT INTO produtos(categoria_id,nome,descricao,preco_venda,custo_producao,estoque_atual,estoque_minimo,url_imagem,etiqueta_destaque)
+                     SELECT id,?,?,?,0,0,0,?,? FROM categorias WHERE nome=?
+                     AND NOT EXISTS (SELECT 1 FROM produtos WHERE nome=?)
                      """, Statement.RETURN_GENERATED_KEYS);
              var opcional = conexao.prepareStatement("""
                      INSERT INTO produto_opcionais(produto_id,grupo_nome,nome,preco_adicional,gratis_ate_limite,maximo_escolhas)
@@ -260,10 +267,11 @@ public final class DatabaseInitializer {
                      """)) {
             for (String[] produto : produtos) {
                 categoria.setString(1, produto[0]); categoria.executeUpdate();
-                inserir.setString(1, produto[1]); inserir.setBigDecimal(2, new BigDecimal(produto[3]));
-                inserir.setString(3, "/images/produtos/" + produto[2]); inserir.setString(4, produto[4]);
-                inserir.setString(5, produto[0]);
-                if (inserir.executeUpdate() != 1) throw new SQLException("Categoria do produto inicial não encontrada");
+                inserir.setString(1, produto[1]); inserir.setString(2, produto[1]);
+                inserir.setBigDecimal(3, new BigDecimal(produto[3]));
+                inserir.setString(4, "/images/produtos/" + produto[2]); inserir.setString(5, produto[4]);
+                inserir.setString(6, produto[0]); inserir.setString(7, produto[1]);
+                if (inserir.executeUpdate() == 0) continue;
                 if ("Pizzas & Assados".equals(produto[0])) {
                     try (var ids = inserir.getGeneratedKeys()) {
                         if (!ids.next()) throw new SQLException("Produto inicial não retornou ID");

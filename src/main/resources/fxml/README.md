@@ -8,6 +8,7 @@ Mantenha as responsabilidades desta camada separadas das demais e consulte os ar
 
 A vitrine inclui o seletor de bairros; o painel administrativo dá acesso aos cadastros de logística.
 A vitrine ocupa a largura disponível e o botão da sacola abre o checkout em uma janela modal; quando necessário, a identificação é solicitada antes do envio.
+O cabeçalho identifica a loja como Ui K'Fomi e a tela é carregada pelo FXMLLoader.
 
 ## Explore as subpastas e arquivos
 

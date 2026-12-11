@@ -15,6 +15,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.FlowPane;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.io.TempDir;
@@ -30,11 +31,63 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @EnabledIfEnvironmentVariable(named="SALGADERIA_TESTE_JAVAFX",matches="true")
 class VitrineJavaFXTest {
+    private final List<Timeline> timers = new CopyOnWriteArrayList<>();
+    @AfterEach void fecharJanelasETimers() throws Exception {
+        fx(() -> {
+            timers.forEach(Timeline::stop);
+            for (var janela : List.copyOf(javafx.stage.Window.getWindows())) janela.hide();
+            return null;
+        });
+    }
+
     @BeforeAll static void iniciar() throws Exception {
         CountDownLatch latch=new CountDownLatch(1);
         try { Platform.startup(()->{Platform.setImplicitExit(false);latch.countDown();}); }
         catch(IllegalStateException jaIniciado){Platform.runLater(latch::countDown);}
         assertTrue(latch.await(15,TimeUnit.SECONDS));
+    }
+    @Test void seisProdutosIlustradosAparecemNosCardsVisiveis() throws Exception {
+        String[][] dados = {{"Coxinha Dourada", "coxinha.jpeg"}, {"Pastel Crocante", "pastel.jpeg"},
+                {"Fatia de Pizza Artesanal", "fatia-pizza.jpeg"}, {"Kalzone Recheado", "kalzone.jpeg"},
+                {"Combo Estudante", "combo-estudante.jpg"}, {"Cento de Salgados para Festa", "cento-festa.jpg"}};
+        List<Produto> produtos = new ArrayList<>();
+        for (int i = 0; i < dados.length; i++) {
+            produtos.add(new Produto((long) i + 1, null, dados[i][0], dados[i][0], BigDecimal.TEN,
+                    BigDecimal.ONE, BigDecimal.ZERO, BigDecimal.ZERO, "/images/produtos/" + dados[i][1]));
+        }
+        var janela = new java.util.concurrent.atomic.AtomicReference<Stage>();
+        try {
+            fx(() -> {
+                FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/cliente-vitrine.fxml"));
+                loader.setControllerFactory(c -> vitrineTeste(new ProdutosTeste(produtos), new PedidosTeste(List.of()), new AvaliacoesTeste()));
+                Stage stage = new Stage(); stage.setScene(new Scene(loader.load(), 1100, 800)); stage.show(); janela.set(stage);
+                var cliente = new Cliente(10L, "Ana", null, null, null, null, null);
+                ((ClienteVitrineController) loader.getController()).definirUsuario(new UsuarioCliente(20L, "Ana", "ana", "senha", true, cliente));
+                return null;
+            });
+            aguardar(() -> fx(() -> janela.get().getScene().getRoot().lookupAll(".produto-card-horizontal").size() == 6));
+            aguardar(() -> fx(() -> {
+                for (int i = 0; i < dados.length; i++) {
+                    Parent card = (Parent) janela.get().getScene().getRoot().lookup("#vitrine-produto-" + (i + 1));
+                    if (card == null || card.lookupAll(".image-view").stream().noneMatch(n -> n.isVisible()
+                            && ((javafx.scene.image.ImageView)n).getImage() != null && !((javafx.scene.image.ImageView)n).getImage().isError())) return false;
+                }
+                return true;
+            }));
+            fx(() -> {
+                for (int i = 0; i < dados.length; i++) {
+                    Parent card = (Parent) janela.get().getScene().getRoot().lookup("#vitrine-produto-" + (i + 1));
+                    assertTrue(card.isVisible());
+                    assertEquals(dados[i][0], ((Label) card.lookup(".card-h-nome")).getText());
+                    assertFalse(((Label) card.lookup(".card-h-descricao")).getText().isBlank());
+                    assertTrue(((Label) card.lookup(".card-h-preco")).getText().contains("10,00"));
+                    assertEquals("+ Escolher", ((Button) card.lookup(".card-h-btn-escolher")).getText());
+                    assertTrue(((Button) card.lookup(".card-h-btn-comentar")).getText().startsWith("💬 Comentar"));
+                    assertEquals("📷 Foto", ((Button) card.lookup(".card-h-btn-foto")).getText());
+                }
+                return null;
+            });
+        } finally { fx(() -> { if (janela.get() != null) janela.get().close(); return null; }); }
     }
     @Test void catalogoCarrinhoFiltrosEntregaEPedidos() throws Exception {
         Categoria categoria=new Categoria(1L,"Assados",null);
@@ -69,7 +122,7 @@ class VitrineJavaFXTest {
                 assertNotNull(root.lookup("#comentar-1"));assertNotNull(root.lookup("#foto-1"));
                 assertFalse(((ScrollPane)loader.getNamespace().get("painelCheckout")).isManaged());
                 assertTrue(root.lookupAll(".produto-estrelas").stream().anyMatch(n->((Label)n).getText().contains("4,5")));
-                ((Button)root.lookup("#adicionar-1")).fire();((Button)root.lookup("#adicionar-1")).fire();
+                adicionar(root, 1);adicionar(root, 1);
                 assertEquals("2 itens",((Label)loader.getNamespace().get("contador")).getText());
                 assertTrue(((Label)loader.getNamespace().get("total")).getText().contains("16,00"));
                 Button sacola=(Button)loader.getNamespace().get("verSacola");
@@ -91,7 +144,7 @@ class VitrineJavaFXTest {
                 assertTrue(((Label)loader.getNamespace().get("mensagemFrete")).getText().contains("Retire"));
                 assertTrue(((Button)loader.getNamespace().get("finalizar")).isDisabled());
                 bairros.getSelectionModel().selectFirst();
-                ((Button)root.lookup("#adicionar-1")).fire();
+                adicionar(root, 1);
                 ((TextField)loader.getNamespace().get("busca")).setText("FRANGO");return null;
             });
             assertEquals(1,fx(()->((FlowPane)loader.getNamespace().get("cards")).getChildren().size()));
@@ -121,7 +174,7 @@ class VitrineJavaFXTest {
                             }
                         }
                     }
-                }));t.setCycleCount(javafx.animation.Animation.INDEFINITE);t.play();return t;
+                }));t.setCycleCount(javafx.animation.Animation.INDEFINITE);timers.add(t);t.play();return t;
             });
             fx(()->{((Button)loader.getNamespace().get("finalizar")).fire();return null;});
             aguardar(()->pedidos.enviado.get()!=null);
@@ -164,7 +217,7 @@ class VitrineJavaFXTest {
             aguardar(()->fx(()->((Label)n.get("statusLoja")).getText().contains("fechamento manual")&&
                     referencia.get().getScene().getRoot().lookup("#adicionar-2")!=null));
             fx(()->{
-                ((Button)referencia.get().getScene().getRoot().lookup("#adicionar-2")).fire();
+                adicionar(referencia.get().getScene().getRoot(), 2);
                 @SuppressWarnings("unchecked") var forma=(ComboBox<FormaPagamento>)n.get("formaPagamento");
                 forma.setValue(FormaPagamento.DINHEIRO);
                 return null;
@@ -293,7 +346,7 @@ class VitrineJavaFXTest {
                 assertTrue(((javafx.scene.layout.VBox)n.get("identificacaoCheckout")).isVisible());
                 ((TextField)n.get("apelidoCheckout")).setText("Ana Silva");
                 ((TextField)n.get("whatsappCheckout")).setText("85999999999");
-                ((Button)stage.get().getScene().getRoot().lookup("#adicionar-1")).fire();
+                adicionar(stage.get().getScene().getRoot(), 1);
                 @SuppressWarnings("unchecked") ComboBox<FormaPagamento> forma=(ComboBox<FormaPagamento>)n.get("formaPagamento");
                 forma.setValue(FormaPagamento.DINHEIRO);return null;
             });
@@ -303,7 +356,7 @@ class VitrineJavaFXTest {
                     if(w instanceof Stage s&&s!=stage.get()&&s.getScene()!=null&&s.getScene().getRoot() instanceof DialogPane pane){
                         var ok=pane.lookupButton(ButtonType.OK);if(ok instanceof Button b)b.fire();
                     }
-            }));t.setCycleCount(Animation.INDEFINITE);t.play();return t;});
+            }));t.setCycleCount(Animation.INDEFINITE);timers.add(t);t.play();return t;});
             fx(()->{((Button)loader.get().getNamespace().get("finalizar")).fire();return null;});
             aguardar(()->pedidos.enviado.get()!=null);
             assertNotNull(salvo.get());assertEquals("Ana Silva",salvo.get().getNome());
@@ -325,7 +378,7 @@ class VitrineJavaFXTest {
             LocalDateTime futuro=LocalDate.now(java.time.ZoneId.of("America/Fortaleza")).plusDays(2).atTime(12,0);
             fx(()->{var n=loader.get().getNamespace();((RadioButton)n.get("local")).fire();((CheckBox)n.get("agendar")).setSelected(true);((DatePicker)n.get("dataAgendamento")).setValue(futuro.toLocalDate());((TextField)n.get("horaAgendamento")).setText(futuro.toLocalTime().toString());@SuppressWarnings("unchecked") ComboBox<FormaPagamento> forma=(ComboBox<FormaPagamento>)n.get("formaPagamento");forma.setValue(FormaPagamento.PIX);return null;});
             aguardar(()->fx(()->!((Button)loader.get().getNamespace().get("finalizar")).isDisabled()));
-            Timeline timer=fx(()->{Timeline t=new Timeline(new KeyFrame(Duration.millis(50),e->{for(var w:List.copyOf(javafx.stage.Window.getWindows()))if(w instanceof Stage s&&s!=stage.get()&&s.getScene()!=null&&s.getScene().getRoot() instanceof DialogPane pane){var ok=pane.lookupButton(ButtonType.OK);if(ok instanceof Button b)b.fire();}}));t.setCycleCount(Animation.INDEFINITE);t.play();return t;});
+            Timeline timer=fx(()->{Timeline t=new Timeline(new KeyFrame(Duration.millis(50),e->{for(var w:List.copyOf(javafx.stage.Window.getWindows()))if(w instanceof Stage s&&s!=stage.get()&&s.getScene()!=null&&s.getScene().getRoot() instanceof DialogPane pane){var ok=pane.lookupButton(ButtonType.OK);if(ok instanceof Button b)b.fire();}}));t.setCycleCount(Animation.INDEFINITE);timers.add(t);t.play();return t;});
             fx(()->{((Button)loader.get().getNamespace().get("finalizar")).fire();return null;});
             aguardar(()->pedidos.enviado.get()!=null);
             assertEquals(TipoEntrega.LOCAL,pedidos.enviado.get().getTipoEntrega());assertEquals(futuro,pedidos.enviado.get().getAgendadoPara());
@@ -461,6 +514,11 @@ class VitrineJavaFXTest {
         for(var w:List.copyOf(javafx.stage.Window.getWindows()))
             if(w instanceof Stage s&&s.getOwner()==dona&&s.getScene()!=null&&s.getScene().getRoot() instanceof DialogPane pane)return Optional.of(pane);
         return Optional.empty();
+    }
+    private static void adicionar(Parent root, long id) {
+        Stage dona = (Stage) root.getScene().getWindow();
+        Platform.runLater(() -> dialogoAberto(dona).ifPresent(VitrineJavaFXTest::confirmar));
+        ((Button) root.lookup("#adicionar-" + id)).fire();
     }
     private static void selecionar(DialogPane pane,String seletor,int indice){
         ((ComboBox<?>)pane.lookup(seletor)).getSelectionModel().select(indice);

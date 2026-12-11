@@ -7,7 +7,7 @@ Folhas de estilo que definem a apresentação visual das telas.
 Mantenha as responsabilidades desta camada separadas das demais e consulte os arquivos relacionados antes de alterações.
 
 O painel administrativo destaca atrasos por meio da pseudoclasse `:atrasado`.
-A vitrine usa fundo neutro claro e cartões brancos arredondados, com detalhes vermelhos e dourados para ações e destaques.
+A vitrine usa fundo sólido claro e cartões arredondados, com detalhes vermelhos e dourados para ações e destaques.
 
 ## Explore as subpastas e arquivos
 

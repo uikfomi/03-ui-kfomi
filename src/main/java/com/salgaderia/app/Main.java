@@ -10,7 +10,7 @@ public class Main extends Application {
     @Override
     public void start(Stage stage) throws Exception {
         DatabaseInitializer.inicializar();
-        stage.setTitle("Salgaderia Pro");
+        stage.setTitle("Ui K'Fomi — Salgaderia & Delivery");
         stage.setMinWidth(800);
         stage.setMinHeight(600);
         Navegacao.abrirLogin(stage);

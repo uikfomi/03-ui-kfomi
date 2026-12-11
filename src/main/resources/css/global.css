@@ -1,40 +1,31 @@
-/* Cores reutilizáveis do design system JavaFX — UI K'Fomi Premium v2.2.0 */
+/* Cores reutilizáveis do design system JavaFX — UI K'Fomi Premium v2.3.0 */
 .root {
-    -cor-fundo: #FAF8F5;
-    -cor-superficie: #FFFFFF;
-    -cor-texto: #1F2937;
-    -cor-secundaria: #4B5563;
-    -cor-primaria: #D32F2F;
-    -cor-primaria-hover: #B71C1C;
-    -cor-dourada: #FFB300;
-    -cor-borda: #E5E7EB;
-    -cor-suave: #FFF0E6;
     -fx-font-family: "System";
     -fx-font-size: 14px;
-    -fx-background-color: -cor-fundo;
+    -fx-background-color: #FDFBF7;
 }
-.label { -fx-text-fill: -cor-texto; }
-.page { -fx-padding: 36; -fx-background-color: -cor-fundo; }
-.brand-panel { -fx-background-color: linear-gradient(135deg, #3E2723 0%, #D32F2F 100%); -fx-padding: 56; }
+.label { -fx-text-fill: #3E2723; }
+.page { -fx-padding: 36; -fx-background-color: #FDFBF7; }
+.brand-panel { -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #3E2723, #D32F2F); -fx-padding: 56; }
 .brand-name { -fx-text-fill: #FFE4D6; -fx-font-size: 15px; -fx-font-weight: 700; -fx-letter-spacing: 1.5; }
 .brand-title { -fx-text-fill: #FFFFFF; -fx-font-size: 38px; -fx-font-weight: 800; }
 .brand-description { -fx-text-fill: #FFE9DF; -fx-font-size: 17px; -fx-font-weight: 400; }
-.title { -fx-font-size: 28px; -fx-font-weight: 800; -fx-text-fill: #1F2937; }
-.subtitle { -fx-text-fill: -cor-secundaria; -fx-font-size: 14px; }
+.title { -fx-font-size: 28px; -fx-font-weight: 800; -fx-text-fill: #3E2723; }
+.subtitle { -fx-text-fill: #5D4037; -fx-font-size: 14px; }
 .field-label { -fx-font-size: 13px; -fx-font-weight: 700; -fx-text-fill: #3E2723; }
 .card {
-    -fx-background-color: -cor-superficie;
-    -fx-background-radius: 20;
-    -fx-border-color: -cor-borda;
-    -fx-border-radius: 20;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 16;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 16;
     -fx-border-width: 1;
-    -fx-padding: 28;
-    -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.07), 18, 0.08, 0, 4);
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.07), 16, 0.08, 0, 3);
 }
 .text-field, .password-field, .text-area, .combo-box, .date-picker {
-    -fx-background-color: #FAF8F5;
+    -fx-background-color: #FDFBF7;
     -fx-background-radius: 10;
-    -fx-border-color: -cor-borda;
+    -fx-border-color: #E5E7EB;
     -fx-border-radius: 10;
     -fx-border-width: 1.5;
     -fx-padding: 12 14;
@@ -42,7 +33,7 @@
     -fx-font-size: 14px;
 }
 .text-field:focused, .password-field:focused, .text-area:focused, .combo-box:focused, .date-picker:focused {
-    -fx-border-color: -cor-primaria;
+    -fx-border-color: #D32F2F;
     -fx-border-width: 2;
     -fx-background-color: #FFFFFF;
 }
@@ -54,56 +45,56 @@
     -fx-font-size: 14px;
 }
 .button-primary {
-    -fx-background-color: linear-gradient(135deg, -cor-primaria 0%, -cor-primaria-hover 100%);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #D32F2F, #B71C1C);
     -fx-text-fill: #FFFFFF;
     -fx-effect: dropshadow(gaussian, rgba(211,47,47,0.25), 10, 0.1, 0, 3);
 }
 .button-primary:hover {
-    -fx-background-color: linear-gradient(135deg, -cor-primaria-hover 0%, #991B1B 100%);
+    -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #B71C1C, #991B1B);
     -fx-effect: dropshadow(gaussian, rgba(211,47,47,0.35), 14, 0.12, 0, 5);
 }
 .button-secondary {
-    -fx-background-color: -cor-suave;
-    -fx-text-fill: -cor-primaria;
+    -fx-background-color: #FFF0E6;
+    -fx-text-fill: #D32F2F;
     -fx-border-color: #FFD6A5;
     -fx-border-width: 1;
     -fx-border-radius: 10;
 }
 .button-secondary:hover {
     -fx-background-color: #FFE0B3;
-    -fx-border-color: -cor-dourada;
+    -fx-border-color: #FFB300;
 }
 .button-outline {
     -fx-background-color: transparent;
-    -fx-border-color: -cor-borda;
+    -fx-border-color: #E5E7EB;
     -fx-border-radius: 10;
     -fx-border-width: 1.5;
     -fx-text-fill: #3E2723;
 }
 .button-outline:hover {
-    -fx-background-color: #FAF8F5;
-    -fx-border-color: -cor-primaria;
+    -fx-background-color: #FDFBF7;
+    -fx-border-color: #D32F2F;
 }
-.check-box { -fx-text-fill: -cor-secundaria; }
-.check-box:selected .box { -fx-background-color: -cor-primaria; -fx-border-color: -cor-primaria; }
+.check-box { -fx-text-fill: #5D4037; }
+.check-box:selected .box { -fx-background-color: #D32F2F; -fx-border-color: #D32F2F; }
 .check-box:selected .mark { -fx-background-color: #FFFFFF; }
 .tab-pane > .tab-header-area > .tab-header-background { -fx-background-color: transparent; }
 .tab-pane .tab { -fx-background-color: transparent; -fx-padding: 12 20; }
-.tab-pane .tab:selected { -fx-background-color: -cor-suave; -fx-background-radius: 10 10 0 0; }
-.tab-pane .tab-label { -fx-text-fill: -cor-texto; -fx-font-weight: 700; }
+.tab-pane .tab:selected { -fx-background-color: #FFF0E6; -fx-background-radius: 10 10 0 0; }
+.tab-pane .tab-label { -fx-text-fill: #3E2723; -fx-font-weight: 700; }
 .empty-state {
-    -fx-background-color: -cor-superficie;
-    -fx-background-radius: 18;
-    -fx-border-color: -cor-borda;
-    -fx-border-radius: 18;
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 16;
+    -fx-border-color: #E5E7EB;
+    -fx-border-radius: 16;
     -fx-border-width: 1;
     -fx-padding: 48;
     -fx-alignment: CENTER;
-    -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.05), 14, 0.06, 0, 2);
+    -fx-effect: dropshadow(gaussian, rgba(62,39,35,0.05), 12, 0.06, 0, 2);
 }
-.empty-title { -fx-font-size: 22px; -fx-font-weight: 800; -fx-text-fill: #1F2937; }
-.empty-description { -fx-text-fill: -cor-secundaria; -fx-font-size: 15px; -fx-text-alignment: center; }
-.module-title { -fx-font-size: 20px; -fx-font-weight: 700; -fx-text-fill: #1F2937; }
+.empty-title { -fx-font-size: 22px; -fx-font-weight: 800; -fx-text-fill: #3E2723; }
+.empty-description { -fx-text-fill: #5D4037; -fx-font-size: 15px; -fx-text-alignment: center; }
+.module-title { -fx-font-size: 20px; -fx-font-weight: 700; -fx-text-fill: #3E2723; }
 
 /* ScrollPane styling */
 .scroll-pane { -fx-background-color: transparent; -fx-background: transparent; }
@@ -115,22 +106,48 @@
 .scroll-bar .increment-button, .scroll-bar .decrement-button { -fx-background-color: transparent; -fx-padding: 0; }
 
 /* Separator */
-.separator { -fx-background-color: -cor-borda; }
+.separator { -fx-background-color: #E5E7EB; }
 
 /* RadioButton */
 .radio-button { -fx-text-fill: #3E2723; -fx-font-size: 14px; -fx-font-weight: 500; }
-.radio-button:selected .dot { -fx-background-color: -cor-primaria; }
+.radio-button:selected .dot { -fx-background-color: #D32F2F; }
 
 /* ProgressBar */
-.progress-bar { -fx-background-radius: 8; -fx-accent: -cor-primaria; }
-.progress-bar .track { -fx-background-color: -cor-borda; -fx-background-radius: 8; }
-.progress-bar .bar { -fx-background-radius: 8; -fx-background-color: linear-gradient(135deg, -cor-primaria 0%, -cor-primaria-hover 100%); }
+.progress-bar { -fx-background-radius: 8; -fx-accent: #D32F2F; }
+.progress-bar .track { -fx-background-color: #E5E7EB; -fx-background-radius: 8; }
+.progress-bar .bar { -fx-background-radius: 8; -fx-background-color: linear-gradient(from 0% 0% to 100% 100%, #D32F2F, #B71C1C); }
 
 /* Tooltip */
-.tooltip { -fx-background-color: #1F2937; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-padding: 8 12; -fx-font-size: 13px; }
+.tooltip { -fx-background-color: #3E2723; -fx-text-fill: #FFFFFF; -fx-background-radius: 8; -fx-padding: 8 12; -fx-font-size: 13px; }
 
 /* Dialog */
 .dialog-pane { -fx-background-color: #FFFFFF; -fx-background-radius: 16; }
 .dialog-pane .header-panel { -fx-background-color: transparent; }
 .dialog-pane .content { -fx-background-color: transparent; }
 .dialog-pane .button-bar { -fx-padding: 16 0 0 0; }
+
+/* Badge styles */
+.badge-verde {
+    -fx-background-color: #ECFDF5;
+    -fx-text-fill: #065F46;
+    -fx-background-radius: 20;
+    -fx-padding: 6 14;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+}
+.badge-laranja {
+    -fx-background-color: #FFFBEB;
+    -fx-text-fill: #92400E;
+    -fx-background-radius: 20;
+    -fx-padding: 6 14;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+}
+.badge-vermelho {
+    -fx-background-color: #FEF2F2;
+    -fx-text-fill: #DC2626;
+    -fx-background-radius: 20;
+    -fx-padding: 6 14;
+    -fx-font-weight: 700;
+    -fx-font-size: 12px;
+}

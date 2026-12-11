@@ -46,7 +46,7 @@ class TelasJavaFXTest {
                 Cliente cliente = new Cliente(null,"Cliente",null,null,null,null,null);
                 Navegacao.abrirTelaInicial(stage, new UsuarioCliente(null,"Cliente","login","senha",true,cliente));
                 stage.getScene().getRoot().applyCss();
-                assertEquals("Vitrine de pedidos", ((javafx.scene.control.Label) stage.getScene().getRoot().lookup(".vitrine-titulo")).getText());
+                assertEquals("Ui K'Fomi", ((javafx.scene.control.Label) stage.getScene().getRoot().lookup(".vitrine-titulo")).getText());
                 Navegacao.abrirTelaInicial(stage, new UsuarioAdmin(null,"Admin","login","senha",true));
                 stage.getScene().getRoot().applyCss();
                 assertNotNull(stage.getScene().getRoot().lookup(".module-title"));
