@@ -2,60 +2,93 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.image.*?>
+<?import javafx.scene.shape.SVGPath?>
 <?import com.salgaderia.app.util.PixPainel?>
-<BorderPane fx:id="raiz" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.salgaderia.app.controller.ClienteVitrineController" stylesheets="@../css/cliente-vitrine.css" styleClass="vitrine-page">
+
+<BorderPane fx:id="raiz" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.salgaderia.app.controller.ClienteVitrineController"
+            stylesheets="@../css/cliente-vitrine.css" styleClass="vitrine-page">
+
     <top>
         <VBox fx:id="cabecalho" spacing="0" styleClass="vitrine-header">
-            <!-- Top Bar: Logo, Title, Badge, Search -->
-            <HBox alignment="CENTER" spacing="16" styleClass="top-bar">
-                <ImageView fitWidth="56" fitHeight="56" preserveRatio="true" styleClass="logo-img">
-                    <image><Image url="@../images/logo-uikfomi.jpg" /></image>
-                </ImageView>
-                <VBox spacing="2" HBox.hgrow="ALWAYS">
+            <!-- Top Bar Vinho (#8B1E24) -->
+            <HBox alignment="CENTER_LEFT" spacing="18" styleClass="top-bar">
+                <!-- Logo com cantos arredondados -->
+                <StackPane styleClass="logo-wrapper">
+                    <ImageView fitWidth="46" fitHeight="46" preserveRatio="true" styleClass="logo-img">
+                        <image><Image url="@../images/logo-uikfomi.jpg" /></image>
+                    </ImageView>
+                </StackPane>
+
+                <VBox spacing="1" minWidth="165">
                     <Label text="Ui K'Fomi" styleClass="logo-titulo,vitrine-titulo" />
                     <Label text="Salgaderia Artesanal" styleClass="logo-subtitulo" />
-                    <Label fx:id="saudacao" text="Olá!" styleClass="subtitle" />
                 </VBox>
-                <Label fx:id="statusLoja" text="Consultando horário da loja…" styleClass="badge-verde,loja-badge" />
+
+                <!-- Barra de Busca Centralizada -->
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="busca-container" HBox.hgrow="ALWAYS" maxWidth="540">
+                    <SVGPath content="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+                             styleClass="icon-search" scaleX="0.85" scaleY="0.85" />
+                    <TextField fx:id="buscaGlobal" promptText="Buscar salgados, pizzas, combos, bebidas..."
+                               styleClass="busca-global" HBox.hgrow="ALWAYS" />
+                </HBox>
+
+                <Region HBox.hgrow="ALWAYS" />
+
+                <!-- Status / Cupom Urgente -->
+                <Label fx:id="statusLoja" text="Aberta" styleClass="badge-verde,loja-badge" />
                 <Label fx:id="cupomUrgente" styleClass="subtitle" visible="false" managed="false" />
-                <HBox spacing="8" HBox.hgrow="ALWAYS" alignment="CENTER_RIGHT">
-                    <TextField fx:id="buscaGlobal" promptText="Buscar salgados, pizzas, combos…" styleClass="busca-global" HBox.hgrow="ALWAYS" />
-                    <Button fx:id="botaoPerfil" text="👤 Perfil" onAction="#meuPerfil" styleClass="button-outline" />
-                    <Button fx:id="botaoSair" text="🚪 Sair" onAction="#sair" styleClass="button-outline" />
+
+                <!-- Ações do Usuário à Direita -->
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Button fx:id="botaoPerfil" text="Olá, Visitante" onAction="#meuPerfil" styleClass="header-user-btn" />
+                    <Label fx:id="saudacao" text="Olá!" visible="false" managed="false" />
+                    <Button fx:id="botaoSair" text="Sair" onAction="#sair" styleClass="header-outline-btn" />
                 </HBox>
             </HBox>
 
-            <!-- Category Chips -->
-            <FlowPane fx:id="chipsCategorias" hgap="8" vgap="8" styleClass="categoria-bar" />
-            <!-- ComboBox categorias oculto para compatibilidade com testes -->
-            <ComboBox fx:id="categorias" visible="false" managed="false" />
-            <!-- CheckBox meusFavoritos oculto para compatibilidade com testes -->
-            <CheckBox fx:id="meusFavoritos" visible="false" managed="false" />
+            <!-- Barra de Categorias em Pílulas -->
+            <HBox alignment="CENTER_LEFT" styleClass="categoria-bar-wrapper">
+                <FlowPane fx:id="chipsCategorias" hgap="10" vgap="8" styleClass="categoria-bar" HBox.hgrow="ALWAYS" />
+            </HBox>
 
-            <!-- Carrossel "Os Mais Pedidos" -->
-            <VBox spacing="8" styleClass="carrossel-section" visible="false" managed="false" fx:id="carrosselSection">
-                <HBox alignment="CENTER_LEFT" spacing="8">
-                    <Label text="🔥 Os Mais Pedidos" styleClass="secao-titulo" />
-                    <Region HBox.hgrow="ALWAYS" />
-                    <Button text="Ver todos" onAction="#mostrarVitrine" styleClass="button-outline" />
-                </HBox>
-                <ScrollPane fx:id="carrosselScroll" hbarPolicy="AS_NEEDED" vbarPolicy="NEVER" fitToHeight="true" styleClass="carrossel-scroll">
-                    <content>
-                        <FlowPane fx:id="carrosselCards" hgap="12" vgap="0" alignment="TOP_LEFT" />
-                    </content>
-                </ScrollPane>
-            </VBox>
+            <!-- Elementos ocultos preservados para compatibilidade com testes -->
+            <ComboBox fx:id="categorias" visible="false" managed="false" />
+            <CheckBox fx:id="meusFavoritos" visible="false" managed="false" />
         </VBox>
     </top>
 
     <center>
         <StackPane styleClass="conteudo-vitrine">
-            <!-- Vitrine Principal: Seções por Categoria com Todos os Itens -->
-            <VBox fx:id="painelVitrine" spacing="20" styleClass="vitrine-principal">
+            <!-- Vitrine Principal -->
+            <VBox fx:id="painelVitrine" spacing="18" styleClass="vitrine-principal">
                 <Label fx:id="mensagemProdutos" wrapText="true" styleClass="estado-vitrine" />
+
                 <ScrollPane fx:id="rolagemProdutos" fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" styleClass="rolagem-transparente">
                     <content>
-                        <VBox fx:id="secoesContainer" spacing="24" styleClass="secoes-container" />
+                        <VBox spacing="26" styleClass="vitrine-scroll-content">
+                            <!-- Seção Os Mais Pedidos (dentro do scroll para fluidez igual à referência) -->
+                            <VBox spacing="14" styleClass="carrossel-section" visible="false" managed="false" fx:id="carrosselSection">
+                                <HBox alignment="CENTER_LEFT" spacing="8">
+                                    <VBox spacing="2">
+                                        <Label text="Os Mais Pedidos" styleClass="secao-titulo-grande" />
+                                        <Label text="Os favoritos da galera" styleClass="secao-subtitulo" />
+                                    </VBox>
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Button text="Ver todos →" onAction="#mostrarVitrine" styleClass="btn-ver-todos" />
+                                </HBox>
+                                <ScrollPane fx:id="carrosselScroll" hbarPolicy="AS_NEEDED" vbarPolicy="NEVER" fitToHeight="true" styleClass="carrossel-scroll">
+                                    <content>
+                                        <HBox fx:id="carrosselCardsHBox" spacing="18" alignment="TOP_LEFT" />
+                                    </content>
+                                </ScrollPane>
+                                <!-- FlowPane oculto/alternativo caso o controller popule carrosselCards diretamente -->
+                                <FlowPane fx:id="carrosselCards" hgap="18" vgap="18" alignment="TOP_LEFT" />
+                            </VBox>
+
+                            <!-- Seções por Categoria -->
+                            <VBox fx:id="secoesContainer" spacing="28" styleClass="secoes-container" />
+                        </VBox>
                     </content>
                 </ScrollPane>
             </VBox>
@@ -66,7 +99,7 @@
                 <Label text="Toque em um cupom para aplicá-lo automaticamente ao seu pedido" styleClass="subtitle" />
                 <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" styleClass="rolagem-transparente">
                     <content>
-                        <FlowPane fx:id="cuponsPainel" hgap="12" vgap="12" styleClass="cupons-grid" />
+                        <FlowPane fx:id="cuponsPainel" hgap="14" vgap="14" styleClass="cupons-grid" />
                     </content>
                 </ScrollPane>
             </VBox>
@@ -104,24 +137,25 @@
                 <Label text="❤️ Meus Favoritos" styleClass="secao-titulo" />
                 <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" styleClass="rolagem-transparente">
                     <content>
-                        <FlowPane fx:id="listaFavoritos" hgap="12" vgap="12" alignment="TOP_LEFT" />
+                        <FlowPane fx:id="listaFavoritos" hgap="18" vgap="18" alignment="TOP_LEFT" />
                     </content>
                 </ScrollPane>
             </VBox>
-    <FlowPane fx:id="cards" hgap="14" vgap="14" visible="false" managed="false" />
-    <!-- Elementos ocultos para compatibilidade com testes e código existente -->
-    <Button fx:id="verSacola" visible="false" managed="false" onAction="#abrirSacola" />
-    <TextField fx:id="busca" visible="false" managed="false" />
-    <FlowPane fx:id="cuponsVitrine" visible="false" managed="false" />
-    <FlowPane fx:id="galeriaFotos" visible="false" managed="false" />
-    <Label fx:id="mensagemFotos" visible="false" managed="false" />
-    <Label fx:id="mensagemCuponsVitrine" visible="false" managed="false" />
-    <Label fx:id="mensagemCuponsCheckout" visible="false" managed="false" />
-    <Button fx:id="botaoPedidos" visible="false" managed="false" onAction="#mostrarPedidos" />
-    <Button fx:id="botaoClube" visible="false" managed="false" onAction="#mostrarClube" />
-    <Button fx:id="pedirDeSempre" visible="false" managed="false" onAction="#pedirDeSempre" />
-    <Button fx:id="montarCombo" visible="false" managed="false" onAction="#montarCombo" />
-    <Button fx:id="caixaMisteriosa" visible="false" managed="false" onAction="#caixaMisteriosa" />
+
+            <!-- Elementos ocultos preservados para compatibilidade com testes -->
+            <FlowPane fx:id="cards" hgap="14" vgap="14" visible="false" managed="false" />
+            <Button fx:id="verSacola" visible="false" managed="false" onAction="#abrirSacola" />
+            <TextField fx:id="busca" visible="false" managed="false" />
+            <FlowPane fx:id="cuponsVitrine" visible="false" managed="false" />
+            <FlowPane fx:id="galeriaFotos" visible="false" managed="false" />
+            <Label fx:id="mensagemFotos" visible="false" managed="false" />
+            <Label fx:id="mensagemCuponsVitrine" visible="false" managed="false" />
+            <Label fx:id="mensagemCuponsCheckout" visible="false" managed="false" />
+            <Button fx:id="botaoPedidos" visible="false" managed="false" onAction="#mostrarPedidos" />
+            <Button fx:id="botaoClube" visible="false" managed="false" onAction="#mostrarClube" />
+            <Button fx:id="pedirDeSempre" visible="false" managed="false" onAction="#pedirDeSempre" />
+            <Button fx:id="montarCombo" visible="false" managed="false" onAction="#montarCombo" />
+            <Button fx:id="caixaMisteriosa" visible="false" managed="false" onAction="#caixaMisteriosa" />
         </StackPane>
     </center>
 
@@ -130,8 +164,8 @@
             <content>
                 <VBox spacing="16" styleClass="painel-carrinho">
                     <HBox alignment="CENTER_LEFT" spacing="8">
-                        <Label text="🛒 Sacola" styleClass="secao-titulo" HBox.hgrow="ALWAYS" />
-                        <Label fx:id="contador" styleClass="subtitle" />
+                        <Label text="Sacola" styleClass="secao-titulo" HBox.hgrow="ALWAYS" />
+                        <Label fx:id="contador" styleClass="sacola-badge-contador" />
                     </HBox>
                     <ScrollPane fitToWidth="true" hbarPolicy="NEVER" prefViewportHeight="160" styleClass="rolagem-transparente">
                         <content><VBox fx:id="itensCarrinho" spacing="8" /></content>
@@ -173,7 +207,7 @@
                         <Button text="Aplicar" onAction="#atualizarCarrinho" styleClass="button-secondary" />
                     </HBox>
                     <HBox spacing="8" alignment="CENTER_LEFT">
-                        <Label text="🎟️ Cupons" styleClass="field-label" />
+                        <Label text="Cupons" styleClass="field-label" />
                         <Button text="Ver todos" onAction="#abrirPainelCupons" styleClass="button-outline" />
                     </HBox>
                     <FlowPane fx:id="cuponsCheckout" hgap="8" vgap="8" />
@@ -190,13 +224,13 @@
     </right>
 
     <bottom>
-        <!-- Barra de Navegação Inferior Estilo App -->
-        <HBox alignment="CENTER" spacing="0" styleClass="bottom-nav" fx:id="bottomNav">
-            <Button fx:id="navInicio" text="🏠 Início" onAction="#mostrarVitrine" styleClass="nav-btn" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
-            <Button fx:id="navCupons" text="🎟️ Cupons" onAction="#abrirPainelCupons" styleClass="nav-btn" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
-            <Button fx:id="navSacola" text="🛒 Sacola" onAction="#abrirSacola" styleClass="nav-btn-elevated" />
-            <Button fx:id="navFavoritos" text="❤️ Favoritos" onAction="#mostrarFavoritos" styleClass="nav-btn" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
-            <Button fx:id="navPedidos" text="📋 Pedidos" onAction="#mostrarPedidos" styleClass="nav-btn" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+        <!-- Barra de Navegação Inferior Estilo App (Refinada) -->
+        <HBox alignment="CENTER" spacing="16" styleClass="bottom-nav" fx:id="bottomNav">
+            <Button fx:id="navInicio" text="Início" onAction="#mostrarVitrine" styleClass="nav-btn,nav-btn-ativo" maxWidth="240" HBox.hgrow="ALWAYS" />
+            <Button fx:id="navCupons" text="Cupons" onAction="#abrirPainelCupons" styleClass="nav-btn" maxWidth="200" HBox.hgrow="ALWAYS" />
+            <Button fx:id="navSacola" text="Sacola" onAction="#abrirSacola" styleClass="nav-btn" maxWidth="200" HBox.hgrow="ALWAYS" />
+            <Button fx:id="navFavoritos" text="Favoritos" onAction="#mostrarFavoritos" styleClass="nav-btn" maxWidth="200" HBox.hgrow="ALWAYS" />
+            <Button fx:id="navPedidos" text="Pedidos" onAction="#mostrarPedidos" styleClass="nav-btn" maxWidth="200" HBox.hgrow="ALWAYS" />
         </HBox>
     </bottom>
 
