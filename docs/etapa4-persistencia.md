@@ -16,4 +16,4 @@ Custos históricos de itens e perdas anteriores à migração permanecem desconh
 
 ## Testes
 
-`mvn test` executa os testes unitários. Para executar também o teste de integração, configure o banco local migrado e use `SALGADERIA_TESTE_MYSQL=true mvn -Dtest=Etapa4IntegracaoTest test`. O teste cria registros identificados aleatoriamente e remove apenas os que criou.
+`./mvnw test` executa os testes unitários. Para executar também o teste de integração, configure o banco local migrado e use `SALGADERIA_TESTE_MYSQL=true ./mvnw -Dtest=Etapa4IntegracaoTest test`. O teste cria registros identificados aleatoriamente e remove apenas os que criou.

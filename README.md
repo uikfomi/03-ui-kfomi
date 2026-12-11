@@ -12,13 +12,13 @@ Sistema desktop para uma salgaderia, com login único, vitrine de pedidos, agend
 
 ## Como Executar em 1 Comando
 
-Com Java 17+, Maven e MySQL 8 em execução, configure previamente
+Com Java 17+ e MySQL 8 em execução, configure previamente
 `src/main/resources/database.local.properties` (arquivo não versionado) com
 `url=jdbc:mysql://localhost:3306/salgaderia_db`, `user` e `password`. O usuário
 MySQL precisa ter permissão para criar o banco e suas tabelas. Depois, na raiz:
 
 ```bash
-mvn javafx:run
+./mvnw javafx:run
 ```
 
 Em um banco novo, o inicializador cadastra as contas de demonstração
@@ -129,15 +129,15 @@ divergentes.
 
 ## Pré-requisitos
 
-- JDK **17 ou superior** e Maven instalados, com `java`, `javac` e `mvn` disponíveis no terminal.
+- JDK **17 ou superior** com `java` e `javac` disponíveis. O projeto inclui o Maven Wrapper (`./mvnw`); não é necessário ter Maven instalado globalmente.
 - MySQL Server **8.0.16 ou superior** e cliente `mysql`; os scripts utilizam `CHECK` e recursos do MySQL 8. A aplicação usa `mysql-connector-j` 8.0.33.
-- Ambiente gráfico compatível com JavaFX. A primeira execução Maven pode precisar de acesso à internet para baixar dependências.
+- Ambiente gráfico compatível com JavaFX. A primeira execução do wrapper pode precisar de acesso à internet para baixar o Maven e as dependências.
 
 Confira as ferramentas:
 
 ```bash
 java -version
-mvn -version
+./mvnw -version
 mysql --version
 ```
 
@@ -207,8 +207,8 @@ pix.cidade=MARANGUAPE
 ### 4. Compilar e iniciar
 
 ```bash
-mvn clean test-compile
-mvn javafx:run
+./mvnw clean test-compile
+./mvnw javafx:run
 ```
 
 A aplicação abre na tela única de login. Em caso de falha, verifique se o servidor MySQL está ativo, se o schema e todas as migrações foram aplicados e se a conta tem acesso ao banco. Para renovar os recursos copiados ao `target/classes` após editar a configuração, repita a compilação.
@@ -650,21 +650,21 @@ Os diagramas são blocos Mermaid em Markdown; use um visualizador que suporte Me
 ## Testes
 
 ```bash
-mvn test
-mvn clean test-compile
+./mvnw test
+./mvnw clean test-compile
 ```
 
 `test-compile` compila os testes, mas **não os executa**. Testes opcionais exigem recursos locais:
 
 ```bash
 # Testes padrão e integração com MySQL local, sem exigir sessão gráfica
-SALGADERIA_TESTE_MYSQL=true mvn clean test
+SALGADERIA_TESTE_MYSQL=true ./mvnw clean test
 
 # Servidor gráfico disponível
-SALGADERIA_TESTE_JAVAFX=true mvn -Dtest=TelasJavaFXTest,AgendaJavaFXTest,VitrineJavaFXTest,AdminDashboardJavaFXTest test
+SALGADERIA_TESTE_JAVAFX=true ./mvnw -Dtest=TelasJavaFXTest,AgendaJavaFXTest,VitrineJavaFXTest,AdminDashboardJavaFXTest test
 
 # Suíte completa com ambos os recursos locais disponíveis
-SALGADERIA_TESTE_MYSQL=true SALGADERIA_TESTE_JAVAFX=true mvn clean test
+SALGADERIA_TESTE_MYSQL=true SALGADERIA_TESTE_JAVAFX=true ./mvnw clean test
 ```
 
 Os testes MySQL se conectam diretamente ao `salgaderia_db` de desenvolvimento em `localhost:3306` com a configuração local do projeto, sem iniciar um servidor temporário. Deixe o banco migrado e em execução; os testes criam e limpam registros temporários. Nunca use dados de produção.
