@@ -1,6 +1,6 @@
 /* Painel administrativo complementa global.css — UI K'Fomi Premium v2.2.0 */
 .admin-root { -fx-background-color: #FAF8F5; }
-.admin-sidebar { -fx-background-color: linear-gradient(180deg, #3E2723 0%, #2D1B16 100%); -fx-padding: 30 20; }
+.admin-sidebar { -fx-background-color: linear-gradient(to bottom, #3E2723 0%, #2D1B16 100%); -fx-padding: 30 20; }
 .admin-brand { -fx-text-fill: #FFE4D6; -fx-font-weight: 800; -fx-font-size: 16px; -fx-letter-spacing: 1; }
 .admin-sidebar-caption { -fx-text-fill: #D4A894; -fx-font-size: 13px; }
 .admin-menu { -fx-background-color: transparent; -fx-text-fill: #FFF4EE; -fx-alignment: CENTER_LEFT; -fx-padding: 14 16; -fx-background-radius: 10; -fx-font-weight: 600; -fx-font-size: 14px; }
