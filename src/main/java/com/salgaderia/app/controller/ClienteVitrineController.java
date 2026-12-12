@@ -86,6 +86,7 @@ public class ClienteVitrineController implements TelaAutenticada {
     @FXML private FlowPane cuponsVitrine, cuponsCheckout, carrosselCards, cuponsPainel, listaFavoritos, cards;
     @FXML private Label mensagemCuponsVitrine, mensagemCuponsCheckout;
     @FXML private PixPainel pixCheckout;
+    @FXML private Button btnSimularPix;
     @FXML private RadioButton retirada, entrega, local;
     @FXML private CheckBox agendar;
     @FXML private DatePicker dataAgendamento;
@@ -375,7 +376,16 @@ public class ClienteVitrineController implements TelaAutenticada {
         if (formaPagamento.getValue() == FormaPagamento.CARTAO_APP && (descontoAtual == null || descontoAtual.total().signum()>0))
             exibir(orientacaoCartao,"Combine o pagamento por link com a loja. O preparo começa após confirmação. Não informe dados do cartão aqui.");
         else ocultar(orientacaoCartao);
-        finalizar.setDisable(descontoAtual==null||(descontoAtual.total().signum()>0 && formaPagamento.getValue()==null)||configuracao==null||(fechada&&!agendar.isSelected())||falta.signum()>0||entregaInvalida());
+
+        // Botão Finalizar: habilitado se houver itens no carrinho e loja aberta (ou agendado)
+        // Aplica valores padrão válidos automaticamente se campos opcionais estiverem vazios
+        boolean temItens = !carrinho.isEmpty();
+        boolean lojaAbertaOuAgendado = configuracao != null && (!fechada || agendar.isSelected());
+        boolean entregaValida = !entregaInvalida();
+        boolean minimoEntregaOk = falta.signum() <= 0;
+        boolean formaPagamentoOk = descontoAtual == null || descontoAtual.total().signum() == 0 || formaPagamento.getValue() != null;
+
+        finalizar.setDisable(!(temItens && lojaAbertaOuAgendado && entregaValida && minimoEntregaOk && formaPagamentoOk));
     }
     @FXML private void mostrarVitrine(){ painelAtual = "vitrine"; atualizacaoPedidos.stop(); geracaoPedidos++; mostrarPainel(painelVitrine); simularDesconto(); atualizarBottomNav(); }
     @FXML private void mostrarPedidos(){ painelAtual = "pedidos"; mostrarPainel(painelPedidos); carregarCarteira(); carregarPedidos(); atualizacaoPedidos.playFromStart(); atualizarBottomNav(); }
@@ -699,8 +709,8 @@ public class ClienteVitrineController implements TelaAutenticada {
                 VBox miniatura=new VBox(5,imagem,legenda);miniatura.setAlignment(Pos.TOP_CENTER);galeriaFotos.getChildren().add(miniatura);
             });
         }
-        if(galeriaFotos.getChildren().isEmpty())exibir(mensagemFotos,"Ainda não há fotos de avaliações disponíveis.");
-        else ocultar(mensagemFotos);
+        // Não exibir mensagem "Ainda não há fotos..." na vitrine principal
+        ocultar(mensagemFotos);
     }
     private void carregarCarteira() {
         if (usuario == null || carregandoCarteira || alterandoFavorito) return;
@@ -1473,7 +1483,10 @@ public class ClienteVitrineController implements TelaAutenticada {
             }
             linha.setAlignment(Pos.CENTER_LEFT);linha.getStyleClass().add("carrinho-item");itensCarrinho.getChildren().add(linha);
         }
-        if(carrinho.isEmpty()){Label vazio=new Label("Seu carrinho está vazio. Escolha seus salgados favoritos.");vazio.setWrapText(true);vazio.getStyleClass().add("subtitle");itensCarrinho.getChildren().add(vazio);}
+        if(carrinho.isEmpty()){
+            Label vazio=new Label("Seu carrinho está vazio. Escolha seus salgados favoritos.");vazio.setWrapText(true);vazio.getStyleClass().add("subtitle");itensCarrinho.getChildren().add(vazio);
+            pixDemoPreAprovado = false;
+        }
         atualizarSugestao();
         total.setText(moeda(soma));contador.setText(qtd+ (qtd==1?" item":" itens"));
         simularDesconto();
@@ -1525,13 +1538,36 @@ public class ClienteVitrineController implements TelaAutenticada {
         boolean selecionado=formaPagamento.getValue()==FormaPagamento.PIX;
         BigDecimal valor=descontoAtual==null?null:descontoAtual.total();
         boolean real=selecionado&&pagamentosPix.usaMercadoPago()&&(valor==null||valor.signum()>0);
+        boolean demo=selecionado&&!pagamentosPix.usaMercadoPago()&&valor!=null&&valor.signum()>0;
         dadosPagadorPix.setVisible(real);dadosPagadorPix.setManaged(real);
+        if(btnSimularPix!=null){
+            btnSimularPix.setVisible(demo);
+            btnSimularPix.setManaged(demo);
+            if(!demo){
+                btnSimularPix.setDisable(false);
+                btnSimularPix.setText("✅ Simular Pagamento PIX Aprovado (Teste)");
+                pixDemoPreAprovado = false;
+            }
+        }
         if(!selecionado)pixCheckout.atualizar(false,null,null,"");
         else if(real)pixCheckout.exibirCodigo(null,"A cobrança Mercado Pago é gerada após finalizar o pedido.");
-        else if(valor!=null&&valor.signum()>0)pixCheckout.exibirCodigo(
-                new PixPayloadService(null,null,null).gerarPayload(valor,null),"Prévia PIX "+moeda(valor)+" · demonstração, não pague.");
+        else if(demo)pixCheckout.exibirCodigo(
+                new PixPayloadService(null,null,null).gerarPayload(valor,null),"Prévia PIX "+moeda(valor)+" · demonstração — use o botão abaixo para simular pagamento aprovado.");
         else pixCheckout.exibirCodigo(null,valor==null?"O código PIX aparece quando o total estiver disponível.":"Nenhum valor a pagar por PIX.");
     }
+
+    // Flag para indicar que o PIX demo foi pré-aprovado no checkout
+    private boolean pixDemoPreAprovado = false;
+
+    @FXML private void simularPagamentoPix(){
+        if(usuario==null)return;
+        pixDemoPreAprovado = true;
+        pixCheckout.exibirCodigo(null,"✅ Pagamento PIX simulado como APROVADO! Agora clique em \"Finalizar Pedido\".");
+        btnSimularPix.setDisable(true);
+        btnSimularPix.setText("✅ Pagamento simulado aprovado");
+        atualizarCheckout(); // Reavalia o botão finalizar
+    }
+
     @FXML private void meuPerfil(){
         UsuarioCliente atual=usuario;if(atual==null)return;
         ButtonType salvar=new ButtonType("Salvar",ButtonBar.ButtonData.OK_DONE);
@@ -1630,12 +1666,57 @@ public class ClienteVitrineController implements TelaAutenticada {
             operacao.validarPedido(configuracao,pedido.getAgendadoPara());
             if (OperacaoLojaService.faltaParaEntrega(configuracao, tipo, pedido.getItens()).signum() > 0) { atualizarCheckout(); return; }
         }catch(IllegalArgumentException erro){avisar(Alert.AlertType.WARNING,"Pedido não finalizado",erro.getMessage());return;}
+
+        boolean pixDemoPreAprovadoLocal = pixDemoPreAprovado;
+        pixDemoPreAprovado = false; // Reset flag
+
         raiz.setDisable(true);
         ResultadoDesconto esperado=descontoAtual;String codigo=cupom.getText();
         painelCheckout.setDisable(true);
         Task<Long> tarefa=new Task<>() { @Override protected Long call(){return pedidosService.finalizar(pedido,codigo,esperado);} };
-        tarefa.setOnSucceeded(e->{raiz.setDisable(false);painelCheckout.setDisable(false);if(janelaCheckout!=null)janelaCheckout.close();if(pedido.getId()==null)pedido.setId(tarefa.getValue());
+        tarefa.setOnSucceeded(e->{
+            raiz.setDisable(false);painelCheckout.setDisable(false);
+            if(janelaCheckout!=null)janelaCheckout.close();
+            if(pedido.getId()==null)pedido.setId(tarefa.getValue());
             pedido.setTaxaEntrega(esperado.taxaEntrega());pedido.setDesconto(esperado.desconto());pedido.setBrinde(esperado.brinde());
+
+            // Se PIX demo pré-aprovado, confirmar pagamento offline
+            if(pixDemoPreAprovadoLocal && pedido.getFormaPagamento()==FormaPagamento.PIX && !pagamentosPix.usaMercadoPago()){
+                raiz.setDisable(true);
+                Task<PixPagamentoService.Consulta> confirmarDemo = new Task<>(){
+                    @Override protected PixPagamentoService.Consulta call(){
+                        return pagamentosPix.confirmarOffline(usuario, pedido.getId());
+                    }
+                };
+                confirmarDemo.setOnSucceeded(ev -> {
+                    raiz.setDisable(false);
+                    var resultado = confirmarDemo.getValue();
+                    if(resultado.estado()==PixPagamentoService.Estado.PAGO){
+                        pedido.setStatusPagamento(StatusPagamento.PAGO);
+                        pedido.setPixDemonstracao(true);
+                    }
+                    carrinho.clear();cupom.clear();formaPagamento.setValue(null);agendar.setSelected(false);dataAgendamento.setValue(null);horaAgendamento.clear();
+                    emailPix.clear();documentoPix.clear();pedido.setPagadorPix(null,null);atualizarCarrinho();
+                    Alert alerta=new Alert(Alert.AlertType.INFORMATION);alerta.initOwner(raiz.getScene().getWindow());alerta.setTitle("Pedido enviado");alerta.setHeaderText(null);
+                    alerta.setContentText("Pedido #"+tarefa.getValue()+" recebido com sucesso. ✅ Pagamento PIX simulado como aprovado (demonstração).");
+                    ButtonType acompanhar=new ButtonType("Acompanhar no WhatsApp");alerta.getButtonTypes().add(acompanhar);
+                    ButtonType acao=alerta.showAndWait().orElse(ButtonType.OK);
+                    if(acao==acompanhar)abrirWhatsApp(pedido);
+                    carregarCupons();carregarProdutos();mostrarPedidos();
+                });
+                confirmarDemo.setOnFailed(ev -> {
+                    raiz.setDisable(false);
+                    // Se falhar a confirmação demo, deixar como AGUARDANDO_PIX e abrir diálogo normal
+                    carrinho.clear();cupom.clear();formaPagamento.setValue(null);agendar.setSelected(false);dataAgendamento.setValue(null);horaAgendamento.clear();
+                    emailPix.clear();documentoPix.clear();pedido.setPagadorPix(null,null);atualizarCarrinho();
+                    if(pedido.getStatusPagamento()==StatusPagamento.AGUARDANDO_PIX){
+                        abrirPix(pedido);carregarProdutos();mostrarPedidos();return;
+                    }
+                });
+                iniciar(confirmarDemo);
+                return;
+            }
+
             carrinho.clear();cupom.clear();formaPagamento.setValue(null);agendar.setSelected(false);dataAgendamento.setValue(null);horaAgendamento.clear();
             emailPix.clear();documentoPix.clear();pedido.setPagadorPix(null,null);atualizarCarrinho();
             if(pedido.getStatusPagamento()==StatusPagamento.AGUARDANDO_PIX){

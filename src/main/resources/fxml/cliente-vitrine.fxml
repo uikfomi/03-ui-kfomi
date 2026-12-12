@@ -218,6 +218,7 @@
                     <Label fx:id="orientacaoLoja" wrapText="true" managed="false" visible="false" styleClass="subtitle" />
                     <Button fx:id="finalizar" text="Finalizar Pedido" maxWidth="Infinity" onAction="#finalizar" styleClass="button-primary" />
                     <PixPainel fx:id="pixCheckout" />
+                    <Button fx:id="btnSimularPix" text="✅ Simular Pagamento PIX Aprovado (Teste)" onAction="#simularPagamentoPix" styleClass="button-secondary" visible="false" managed="false" maxWidth="Infinity" />
                 </VBox>
             </content>
         </ScrollPane>

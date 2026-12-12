@@ -156,6 +156,79 @@
     -fx-text-fill: #FFFFFF;
 }
 
+/* ========== CARROSSEL "OS MAIS PEDIDOS" ========== */
+.carrossel-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 16;
+    -fx-border-radius: 16;
+    -fx-border-color: #EFECE6;
+    -fx-border-width: 1;
+    -fx-effect: dropshadow(gaussian, rgba(28, 25, 23, 0.07), 14, 0.08, 0, 4);
+    -fx-cursor: hand;
+    -fx-min-width: 180;
+    -fx-pref-width: 180;
+    -fx-max-width: 200;
+}
+
+.carrossel-card:hover {
+    -fx-border-color: #D6CEC2;
+    -fx-effect: dropshadow(gaussian, rgba(139, 30, 36, 0.14), 18, 0.12, 0, 6);
+    -fx-translate-y: -2;
+}
+
+.carrossel-img {
+    -fx-background-radius: 16 16 0 0;
+    -fx-background-size: cover;
+    -fx-background-position: center;
+    -fx-min-height: 120;
+    -fx-pref-height: 120;
+}
+
+.carrossel-img-fallback {
+    -fx-font-size: 28px;
+    -fx-text-fill: #F59E0B;
+}
+
+.carrossel-info {
+    -fx-padding: 12 14 14 14;
+    -fx-spacing: 5;
+    -fx-alignment: TOP_LEFT;
+}
+
+.carrossel-nome {
+    -fx-font-size: 14px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #1F1918;
+    -fx-wrap-text: true;
+    -fx-max-width: 150;
+}
+
+.carrossel-preco {
+    -fx-font-size: 16px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #1F1918;
+}
+
+.carrossel-btn-add {
+    -fx-background-color: #8B1E24;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 16px;
+    -fx-font-weight: 700;
+    -fx-min-width: 32;
+    -fx-pref-width: 32;
+    -fx-max-width: 32;
+    -fx-min-height: 32;
+    -fx-pref-height: 32;
+    -fx-max-height: 32;
+    -fx-padding: 0;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.carrossel-btn-add:hover {
+    -fx-background-color: #6E161B;
+}
+
 /* ========== TÍTULOS DE SEÇÃO E BOTÃO "VER TODOS" ========== */
 .vitrine-principal {
     -fx-padding: 12 28 32 28;

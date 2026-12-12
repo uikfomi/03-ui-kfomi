@@ -18,7 +18,7 @@ import javafx.stage.Stage;
 public class Main extends Application {
     @Override
     public void start(Stage stage) {
-        stage.setTitle("Salgaderia Pro");
+        stage.setTitle("Ui K'Fomi — Salgaderia & Delivery");
         mostrarCarregamento(stage);
 
         Task<Void> inicializacao = new Task<>() {
