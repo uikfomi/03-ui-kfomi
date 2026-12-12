@@ -3,10 +3,14 @@ package com.salgaderia.app;
 import com.salgaderia.app.util.ConnectionFactory;
 import com.salgaderia.app.util.Navegacao;
 import com.salgaderia.app.util.DatabaseInitializer;
+import com.salgaderia.app.util.MySqlConfig;
+import com.salgaderia.app.controller.MySqlAssistantController;
 import java.io.IOException;
+import java.util.Properties;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
+import javafx.fxml.FXMLLoader;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -14,16 +18,31 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.stage.Modality;
 
 public class Main extends Application {
     @Override
     public void start(Stage stage) {
         stage.setTitle("Ui K'Fomi — Salgaderia & Delivery");
+
+        // Primeiro, tentar carregar configuração e testar conexão
+        Properties config = MySqlConfig.carregar();
+
+        if (config != null && MySqlConfig.testarConexao(config)) {
+            // Conexão OK, prosseguir direto para inicialização do banco
+            inicializarBancoEAbrirLogin(stage, config);
+        } else {
+            // Conexão falhou ou não há config, mostrar assistente
+            mostrarAssistenteMySQL(stage);
+        }
+    }
+
+    private void inicializarBancoEAbrirLogin(Stage stage, Properties config) {
         mostrarCarregamento(stage);
 
         Task<Void> inicializacao = new Task<>() {
             @Override protected Void call() throws Exception {
-                DatabaseInitializer.inicializar();
+                DatabaseInitializer.inicializarBanco(config, "salgaderia_db");
                 return null;
             }
         };
@@ -32,6 +51,35 @@ public class Main extends Application {
         Thread thread = new Thread(inicializacao, "inicializacao-banco");
         thread.setDaemon(true);
         thread.start();
+    }
+
+    private void mostrarAssistenteMySQL(Stage stage) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/mysql-assistant.fxml"));
+            VBox raiz = loader.load();
+
+            MySqlAssistantController controller = loader.getController();
+            controller.setStage(stage);
+            controller.setOnSucesso(() -> {
+                // Recarregar configuração após sucesso do assistente
+                Properties novaConfig = MySqlConfig.carregar();
+                if (novaConfig != null) {
+                    inicializarBancoEAbrirLogin(stage, novaConfig);
+                } else {
+                    // Fallback: tentar sem config (vai falhar com mensagem clara)
+                    falhar(stage, new IOException("Configuração não encontrada após assistente"));
+                }
+            });
+
+            Scene scene = new Scene(raiz, 640, 520);
+            stage.setScene(scene);
+            stage.setResizable(false);
+            stage.centerOnScreen();
+            stage.show();
+
+        } catch (IOException e) {
+            falhar(stage, e);
+        }
     }
 
     private static void mostrarCarregamento(Stage stage) {
@@ -63,7 +111,7 @@ public class Main extends Application {
         alerta.initOwner(stage);
         alerta.setTitle("Não foi possível iniciar");
         alerta.setHeaderText("Falha ao preparar o banco de dados");
-        alerta.setContentText("Verifique se o MySQL está em execução e se as credenciais de database.local.properties estão corretas."
+        alerta.setContentText("Verifique se o MySQL está em execução e se as credenciais estão corretas."
                 + (erro.getMessage() == null ? "" : "\n\nDetalhe: " + erro.getMessage()));
         alerta.showAndWait();
         Platform.exit();

@@ -1,6 +1,6 @@
 # Ui K'Fomi — Salgaderia Pro
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-v2.3.3-8b4513)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-v2.5.0-8b4513)
 ![Java](https://img.shields.io/badge/Java-17%2B-orange)
 ![JavaFX](https://img.shields.io/badge/JavaFX-21-blue)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1)
@@ -29,6 +29,46 @@ não para produção. O cardápio de demonstração é semeado uma única vez; p
 apagados pelo administrador não são recriados nas inicializações seguintes.
 Para bancos antigos, faça backup antes da inicialização: o inicializador
 adiciona colunas ausentes, mas não corrige tipos ou restrições divergentes.
+
+## 📦 Distribuição em JAR Executável (v2.5.0+)
+
+A partir da v2.5.0, o projeto gera um **fat JAR** (`ui-kfomi-2.5.0-fat.jar`) com todas as dependências incluídas, pronto para distribuição e execução direta:
+
+```bash
+# Gerar o JAR executável
+./mvnw clean package
+
+# Executar diretamente (requer Java 17+ no PATH)
+java -jar target/ui-kfomi-2.5.0-fat.jar
+```
+
+### Assistente Interativo de Configuração MySQL
+
+Na primeira execução do JAR (ou se a conexão falhar), um **assistente visual** é exibido automaticamente antes do login:
+
+1. **Teste automático**: a aplicação tenta conectar usando, em ordem de prioridade:
+   - `~/.ui-kfomi/db.properties` (configuração salva pelo usuário)
+   - Variáveis de ambiente: `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`
+   - `application.properties` (recursos da aplicação)
+
+2. **Se a conexão funcionar**: prossegue direto para a tela de login.
+
+3. **Se a conexão falhar**: abre o **"Assistente de Configuração MySQL — Ui K'Fomi"** com duas opções:
+
+   **Opção A — "Já tenho MySQL (Configurar Conexão)"**
+   - Formulário com Host, Porta, Usuário, Senha e Banco
+   - Botão **"Testar Conexão"** para validar antes de salvar
+   - Botão **"Testar e Salvar"** grava em `~/.ui-kfomi/db.properties` e prossegue
+
+   **Opção B — "Não tenho / Está parado (Instalar ou Iniciar MySQL)"**
+   - Detecta automaticamente o SO (Linux, Windows, macOS)
+   - **Linux**: tenta `systemctl start mysql` / `service mysql start`; orienta `apt install mysql-server`, `dnf install mysql-server`, `pacman -S mysql`
+   - **Windows**: tenta `net start mysql` / `sc start mysql`; orienta `winget install Oracle.MySQL` ou instalador oficial
+   - **macOS**: tenta `brew services start mysql` / `mysql.server start`; orienta `brew install mysql` ou DMG oficial
+   - Mostra log em tempo real das tentativas
+   - Botão **"Testar Conexão Novamente"** após iniciar/instalar
+
+O assistente usa o tema visual da aplicação (Vinho `#8B1E24`, Creme `#F8F5F1`, Branco `#FFFFFF`).
 
 ## Índice
 
@@ -205,7 +245,7 @@ pix.cidade=MARANGUAPE
 
 `ConnectionFactory` procura `database.local.properties` no **classpath** e, se ele não existir, usa `database.properties`. O arquivo local é ignorado pelo Git. O Maven copia recursos para `target/classes`; portanto, a configuração local pode também entrar em artefatos empacotados: **não distribua um build contendo credenciais**. Revise a configuração de recursos antes de qualquer distribuição.
 
-### 4. Compilar e iniciar
+### 4. Compilar e iniciar (desenvolvimento)
 
 ```bash
 ./mvnw clean test-compile
@@ -213,6 +253,17 @@ pix.cidade=MARANGUAPE
 ```
 
 A aplicação abre na tela única de login. Em caso de falha, verifique se o servidor MySQL está ativo, se o schema e todas as migrações foram aplicados e se a conta tem acesso ao banco. Para renovar os recursos copiados ao `target/classes` após editar a configuração, repita a compilação.
+
+### 5. Executar JAR distribuível (produção / distribuição)
+
+A partir da v2.5.0, o JAR executável inclui o assistente de configuração MySQL:
+
+```bash
+./mvnw clean package
+java -jar target/ui-kfomi-2.5.0-fat.jar
+```
+
+Na primeira execução (ou se não houver configuração válida), o **Assistente de Configuração MySQL** guiará o usuário na conexão ou instalação do MySQL. A configuração escolhida é salva em `~/.ui-kfomi/db.properties` e reutilizada nas execuções seguintes.
 
 ## Credenciais iniciais de teste
 

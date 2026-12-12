@@ -28,7 +28,7 @@ public final class DatabaseInitializer {
         inicializarBanco(config, "salgaderia_db");
     }
 
-    static void inicializarBanco(Properties config, String banco) throws SQLException, IOException {
+    public static void inicializarBanco(Properties config, String banco) throws SQLException, IOException {
         if (!banco.matches("[a-zA-Z0-9_]{1,64}")) throw new IllegalArgumentException("Nome de banco inválido");
         String url = urlServidor(config.getProperty("url"));
         try (Connection conexao = DriverManager.getConnection(url, config.getProperty("user", ""),

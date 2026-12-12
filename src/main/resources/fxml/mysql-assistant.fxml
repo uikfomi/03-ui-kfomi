@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox fx:id="raiz" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.salgaderia.app.controller.MySqlAssistantController"
+      stylesheets="@../css/mysql-assistant.css" styleClass="assistant-root" spacing="0">
+
+    <!-- Tela 1: Boas-vindas / Escolha do caminho -->
+    <VBox fx:id="telaBoasVindas" styleClass="tela-boas-vindas" spacing="24" alignment="CENTER" VBox.vgrow="ALWAYS">
+        <padding><Insets top="40" right="40" bottom="40" left="40"/></padding>
+
+        <!-- Logo e Título -->
+        <VBox spacing="8" alignment="CENTER">
+            <Label text="Ui K'Fomi" styleClass="logo-titulo" />
+            <Label text="Assistente de Configuração MySQL" styleClass="logo-subtitulo" />
+        </VBox>
+
+        <Separator styleClass="separador-vinho" />
+
+        <Label text="Para continuar, precisamos configurar a conexão com o MySQL." styleClass="texto-corpo" wrapText="true" textAlignment="CENTER" maxWidth="480" />
+        <Label text="Como você gostaria de prosseguir?" styleClass="texto-destaque" wrapText="true" textAlignment="CENTER" maxWidth="480" />
+
+        <!-- Opção 1: Já tenho MySQL -->
+        <Button fx:id="btnJaTenho" text="Já tenho MySQL (Configurar Conexão)" onAction="#mostrarConfiguracaoConexao"
+                styleClass="btn-opcao-principal" maxWidth="Infinity" />
+
+        <!-- Opção 2: Não tenho / Está parado -->
+        <Button fx:id="btnNaoTenho" text="Não tenho / Está parado (Instalar ou Iniciar MySQL)" onAction="#mostrarInstalacao"
+                styleClass="btn-opcao-secundaria" maxWidth="Infinity" />
+    </VBox>
+
+    <!-- Tela 2: Configurar Conexão -->
+    <VBox fx:id="telaConfiguracao" styleClass="tela-configuracao" spacing="20" alignment="TOP_CENTER" VBox.vgrow="ALWAYS" visible="false" managed="false">
+        <padding><Insets top="30" right="40" bottom="30" left="40"/></padding>
+
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="header-tela">
+            <Button fx:id="btnVoltarConfig" text="← Voltar" onAction="#mostrarBoasVindas" styleClass="btn-voltar" />
+            <Label text="Configurar Conexão MySQL" styleClass="titulo-tela" HBox.hgrow="ALWAYS" />
+        </HBox>
+
+        <Separator styleClass="separador-vinho" />
+
+        <VBox spacing="16" styleClass="formulario-container" maxWidth="480" alignment="TOP_CENTER">
+            <VBox spacing="6" styleClass="campo-grupo">
+                <Label text="Host" styleClass="label-campo" />
+                <TextField fx:id="txtHost" promptText="localhost ou IP do servidor" styleClass="campo-entrada" />
+            </VBox>
+
+            <VBox spacing="6" styleClass="campo-grupo">
+                <Label text="Porta" styleClass="label-campo" />
+                <TextField fx:id="txtPorta" promptText="3306" styleClass="campo-entrada" />
+            </VBox>
+
+            <VBox spacing="6" styleClass="campo-grupo">
+                <Label text="Usuário" styleClass="label-campo" />
+                <TextField fx:id="txtUsuario" promptText="root ou seu usuário MySQL" styleClass="campo-entrada" />
+            </VBox>
+
+            <VBox spacing="6" styleClass="campo-grupo">
+                <Label text="Senha" styleClass="label-campo" />
+                <PasswordField fx:id="txtSenha" promptText="Senha do usuário (opcional se não houver)" styleClass="campo-entrada" />
+            </VBox>
+
+            <VBox spacing="6" styleClass="campo-grupo">
+                <Label text="Banco de Dados" styleClass="label-campo" />
+                <TextField fx:id="txtBanco" promptText="salgaderia_db" styleClass="campo-entrada" />
+            </VBox>
+
+            <Label fx:id="lblStatusConexao" styleClass="status-msg" wrapText="true" visible="false" managed="false" maxWidth="480" />
+
+            <HBox spacing="12" alignment="CENTER" styleClass="botoes-acao">
+                <Button fx:id="btnTestarConexao" text="Testar Conexão" onAction="#testarConexao" styleClass="btn-secundario" />
+                <Button fx:id="btnTestarESalvar" text="Testar e Salvar" onAction="#testarESalvar" styleClass="btn-principal" defaultButton="true" />
+            </HBox>
+        </VBox>
+    </VBox>
+
+    <!-- Tela 3: Instalar/Iniciar MySQL -->
+    <VBox fx:id="telaInstalacao" styleClass="tela-instalacao" spacing="20" alignment="TOP_CENTER" VBox.vgrow="ALWAYS" visible="false" managed="false">
+        <padding><Insets top="30" right="40" bottom="30" left="40"/></padding>
+
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="header-tela">
+            <Button fx:id="btnVoltarInstalacao" text="← Voltar" onAction="#mostrarBoasVindas" styleClass="btn-voltar" />
+            <Label text="Instalar ou Iniciar MySQL" styleClass="titulo-tela" HBox.hgrow="ALWAYS" />
+        </HBox>
+
+        <Separator styleClass="separador-vinho" />
+
+        <VBox spacing="16" styleClass="instalacao-container" maxWidth="560" alignment="TOP_CENTER">
+            <VBox spacing="8" styleClass="info-sistema">
+                <Label fx:id="lblSistemaDetectado" text="Detectando sistema operacional..." styleClass="texto-corpo" />
+                <Label fx:id="lblVersaoMySQL" text="" styleClass="texto-detalhe" />
+            </VBox>
+
+            <Separator styleClass="separador-suave" />
+
+            <VBox spacing="12" styleClass="acoes-instalacao">
+                <Button fx:id="btnTentarIniciar" text="Tentar Iniciar Serviço MySQL" onAction="#tentarIniciarServico"
+                        styleClass="btn-principal" maxWidth="Infinity" />
+                <Button fx:id="btnInstalarMySQL" text="Instalar MySQL (guia)" onAction="#abrirGuiaInstalacao"
+                        styleClass="btn-secundario" maxWidth="Infinity" />
+            </VBox>
+
+            <Separator styleClass="separador-suave" />
+
+            <Label text="Log de operações:" styleClass="label-campo" />
+            <TextArea fx:id="txtLog" editable="false" wrapText="true" prefRowCount="10" styleClass="area-log" maxWidth="Infinity" VBox.vgrow="ALWAYS" />
+
+            <HBox spacing="12" alignment="CENTER" styleClass="botoes-acao">
+                <Button fx:id="btnTestarNovamente" text="Testar Conexão Novamente" onAction="#testarConexaoNovamente"
+                        styleClass="btn-principal" defaultButton="true" disable="true" />
+            </HBox>
+        </VBox>
+    </VBox>
+
+    <!-- Rodapé fixo -->
+    <HBox alignment="CENTER_RIGHT" spacing="12" styleClass="rodape" visible="false" managed="false" fx:id="rodapeAvancado">
+        <Button text="Avançado" onAction="#mostrarAvancado" styleClass="btn-link" />
+    </HBox>
+</VBox>

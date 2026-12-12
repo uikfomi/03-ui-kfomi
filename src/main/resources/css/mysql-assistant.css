@@ -1,0 +1,353 @@
+/* MySQL Assistant — Tema Vinho (#8B1E24), Creme (#F8F5F1), Branco (#FFFFFF) */
+
+:root {
+    --vinho: #8B1E24;
+    --vinho-hover: #6d181c;
+    --vinho-light: #c44d53;
+    --creme: #F8F5F1;
+    --creme-hover: #ebe6df;
+    --branco: #FFFFFF;
+    --cinza-claro: #E8E4DE;
+    --cinza-medio: #B8B0A8;
+    --cinza-escuro: #6D6660;
+    --texto-principal: #3E2723;
+    --texto-secundario: #5D4E37;
+    --sucesso: #2E7D32;
+    --sucesso-bg: #E8F5E9;
+    --erro: #C62828;
+    --erro-bg: #FDEDEC;
+    --aviso: #F57F17;
+    --aviso-bg: #FFF8E1;
+    --info: #1565C0;
+    --info-bg: #E3F2FD;
+    --sombra-suave: 0 2px 8px rgba(62, 39, 35, 0.1);
+    --sombra-media: 0 4px 16px rgba(62, 39, 35, 0.15);
+    --raio: 10px;
+    --raio-pequeno: 6px;
+    --transicao: 0.2s ease;
+}
+
+.assistant-root {
+    -fx-background-color: var(--creme);
+    -fx-font-family: "Segoe UI", "Ubuntu", "Roboto", sans-serif;
+}
+
+/* ==================== TELA BOAS-VINDAS ==================== */
+.tela-boas-vindas {
+    -fx-background-color: var(--creme);
+}
+
+.tela-boas-vindas .logo-titulo {
+    -fx-font-size: 36px;
+    -fx-font-weight: 700;
+    -fx-text-fill: var(--vinho);
+}
+
+.tela-boas-vindas .logo-subtitulo {
+    -fx-font-size: 18px;
+    -fx-text-fill: var(--vinho-light);
+    -fx-font-weight: 400;
+}
+
+.separador-vinho {
+    -fx-background-color: var(--vinho);
+    -fx-pref-height: 2px;
+    -fx-max-width: 120px;
+}
+
+.separador-suave {
+    -fx-background-color: var(--cinza-claro);
+    -fx-pref-height: 1px;
+}
+
+.texto-corpo {
+    -fx-font-size: 15px;
+    -fx-text-fill: var(--texto-principal);
+    -fx-line-height: 1.5;
+}
+
+.texto-destaque {
+    -fx-font-size: 16px;
+    -fx-font-weight: 600;
+    -fx-text-fill: var(--vinho);
+}
+
+.texto-detalhe {
+    -fx-font-size: 13px;
+    -fx-text-fill: var(--cinza-escuro);
+}
+
+.btn-opcao-principal {
+    -fx-background-color: var(--vinho);
+    -fx-text-fill: var(--branco);
+    -fx-font-size: 15px;
+    -fx-font-weight: 600;
+    -fx-padding: 14 24;
+    -fx-background-radius: var(--raio);
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(139, 30, 36, 0.3), 8, 0, 0, 4);
+}
+
+.btn-opcao-principal:hover {
+    -fx-background-color: var(--vinho-hover);
+    -fx-effect: dropshadow(gaussian, rgba(139, 30, 36, 0.4), 12, 0, 0, 6);
+}
+
+.btn-opcao-secundaria {
+    -fx-background-color: transparent;
+    -fx-text-fill: var(--vinho);
+    -fx-font-size: 15px;
+    -fx-font-weight: 600;
+    -fx-padding: 14 24;
+    -fx-background-radius: var(--raio);
+    -fx-border-color: var(--vinho);
+    -fx-border-width: 2px;
+    -fx-border-radius: var(--raio);
+    -fx-cursor: hand;
+}
+
+.btn-opcao-secundaria:hover {
+    -fx-background-color: rgba(139, 30, 36, 0.08);
+}
+
+/* ==================== TELA CONFIGURAÇÃO / INSTALAÇÃO ==================== */
+.tela-configuracao, .tela-instalacao {
+    -fx-background-color: var(--creme);
+}
+
+.header-tela {
+    -fx-padding: 0 0 8 0;
+}
+
+.btn-voltar {
+    -fx-background-color: transparent;
+    -fx-text-fill: var(--vinho);
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-padding: 6 12;
+    -fx-background-radius: var(--raio-pequeno);
+    -fx-cursor: hand;
+}
+
+.btn-voltar:hover {
+    -fx-background-color: rgba(139, 30, 36, 0.08);
+}
+
+.titulo-tela {
+    -fx-font-size: 22px;
+    -fx-font-weight: 700;
+    -fx-text-fill: var(--vinho);
+}
+
+.formulario-container {
+    -fx-background-color: var(--branco);
+    -fx-background-radius: var(--raio);
+    -fx-padding: 24;
+    -fx-effect: var(--sombra-suave);
+}
+
+.campo-grupo {
+    -fx-alignment: TOP_LEFT;
+}
+
+.label-campo {
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+    -fx-text-fill: var(--texto-principal);
+}
+
+.campo-entrada {
+    -fx-pref-height: 42px;
+    -fx-font-size: 14px;
+    -fx-background-color: var(--branco);
+    -fx-border-color: var(--cinza-claro);
+    -fx-border-width: 1.5px;
+    -fx-border-radius: var(--raio-pequeno);
+    -fx-background-radius: var(--raio-pequeno);
+    -fx-padding: 0 12;
+    -fx-text-fill: var(--texto-principal);
+}
+
+.campo-entrada:focused {
+    -fx-border-color: var(--vinho);
+    -fx-effect: dropshadow(gaussian, rgba(139, 30, 36, 0.15), 8, 0, 0, 0);
+}
+
+.campo-entrada .prompt-text {
+    -fx-text-fill: var(--cinza-medio);
+}
+
+.status-msg {
+    -fx-font-size: 13px;
+    -fx-padding: 10 12;
+    -fx-background-radius: var(--raio-pequeno);
+}
+
+.status-msg.sucesso {
+    -fx-background-color: var(--sucesso-bg);
+    -fx-text-fill: var(--sucesso);
+    -fx-border-color: var(--sucesso);
+    -fx-border-width: 1px;
+    -fx-border-radius: var(--raio-pequeno);
+}
+
+.status-msg.erro {
+    -fx-background-color: var(--erro-bg);
+    -fx-text-fill: var(--erro);
+    -fx-border-color: var(--erro);
+    -fx-border-width: 1px;
+    -fx-border-radius: var(--raio-pequeno);
+}
+
+.status-msg.aviso {
+    -fx-background-color: var(--aviso-bg);
+    -fx-text-fill: var(--aviso);
+    -fx-border-color: var(--aviso);
+    -fx-border-width: 1px;
+    -fx-border-radius: var(--raio-pequeno);
+}
+
+.botoes-acao {
+    -fx-padding: 8 0 0 0;
+}
+
+.btn-principal {
+    -fx-background-color: var(--vinho);
+    -fx-text-fill: var(--branco);
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-padding: 12 28;
+    -fx-background-radius: var(--raio-pequeno);
+    -fx-cursor: hand;
+    -fx-min-width: 140px;
+}
+
+.btn-principal:hover:enabled {
+    -fx-background-color: var(--vinho-hover);
+}
+
+.btn-principal:disabled {
+    -fx-opacity: 0.5;
+    -fx-cursor: default;
+}
+
+.btn-secundario {
+    -fx-background-color: var(--branco);
+    -fx-text-fill: var(--vinho);
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-padding: 12 28;
+    -fx-background-radius: var(--raio-pequeno);
+    -fx-border-color: var(--vinho);
+    -fx-border-width: 1.5px;
+    -fx-border-radius: var(--raio-pequeno);
+    -fx-cursor: hand;
+    -fx-min-width: 140px;
+}
+
+.btn-secundario:hover:enabled {
+    -fx-background-color: rgba(139, 30, 36, 0.08);
+}
+
+.btn-link {
+    -fx-background-color: transparent;
+    -fx-text-fill: var(--vinho);
+    -fx-font-size: 13px;
+    -fx-font-weight: 500;
+    -fx-padding: 4 8;
+    -fx-cursor: hand;
+    -fx-underline: true;
+}
+
+.btn-link:hover {
+    -fx-text-fill: var(--vinho-hover);
+}
+
+/* ==================== INSTALAÇÃO ==================== */
+.instalacao-container {
+    -fx-background-color: var(--branco);
+    -fx-background-radius: var(--raio);
+    -fx-padding: 24;
+    -fx-effect: var(--sombra-suave);
+}
+
+.info-sistema {
+    -fx-alignment: TOP_LEFT;
+    -fx-padding: 0 0 8 0;
+}
+
+.acoes-instalacao {
+    -fx-alignment: TOP_CENTER;
+}
+
+.area-log {
+    -fx-background-color: #1E1E1E;
+    -fx-text-fill: #D4D4D4;
+    -fx-font-family: "Monospace", "Consolas", monospace;
+    -fx-font-size: 12px;
+    -fx-background-radius: var(--raio-pequeno);
+    -fx-border-color: var(--cinza-claro);
+    -fx-border-width: 1px;
+    -fx-border-radius: var(--raio-pequeno);
+    -fx-padding: 10;
+    -fx-control-inner-background: #1E1E1E;
+    -fx-highlight-fill: var(--vinho);
+    -fx-highlight-text-fill: var(--branco);
+}
+
+.area-log .scroll-bar:vertical {
+    -fx-background-color: transparent;
+}
+
+.area-log .scroll-bar:vertical .thumb {
+    -fx-background-color: var(--cinza-medio);
+    -fx-background-radius: 4px;
+}
+
+.rodape {
+    -fx-padding: 16 0 0 0;
+}
+
+/* ==================== SCROLLPANE ==================== */
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar:vertical {
+    -fx-background-color: transparent;
+    -fx-pref-width: 8px;
+}
+
+.scroll-bar:vertical .thumb {
+    -fx-background-color: var(--cinza-medio);
+    -fx-background-radius: 4px;
+}
+
+.scroll-bar:vertical .thumb:hover {
+    -fx-background-color: var(--vinho-light);
+}
+
+.scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+}
+
+/* ==================== RESPONSIVO ==================== */
+@media (max-width: 600px) {
+    .tela-boas-vindas, .tela-configuracao, .tela-instalacao {
+        -fx-padding: 20;
+    }
+
+    .formulario-container, .instalacao-container {
+        -fx-padding: 16;
+    }
+
+    .btn-principal, .btn-secundario {
+        -fx-min-width: 120px;
+        -fx-padding: 10 20;
+    }
+}
