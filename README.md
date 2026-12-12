@@ -6,6 +6,23 @@
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1)
 [![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green)](LICENSE)
 
+## 🚀 Como Baixar e Testar o Executável (.jar) em 1 Passo
+
+1. [Baixe `ui-kfomi-2.5.2-fat.jar` na Release v2.5.2](https://github.com/uikfomi/03-ui-kfomi/releases/tag/v2.5.2). Com **Java 17 ou superior** instalado, abra um terminal na pasta do arquivo e execute:
+
+   ```bash
+   java -jar ui-kfomi-2.5.2-fat.jar
+   ```
+
+O **Assistente Interativo de MySQL** aparece na primeira abertura quando não há conexão válida: informe os dados do servidor e use **Testar e Salvar**. Ele também pode tentar iniciar um serviço existente e orienta a instalação caso o MySQL ainda não esteja instalado; a instalação não é automática e pode exigir privilégios de administrador. Com MySQL 8+ acessível e um usuário com as permissões necessárias, a aplicação cria automaticamente o banco padrão `salgaderia_db` e suas **26 tabelas**.
+
+| Avaliação | Acesso | Senha |
+|---|---|---|
+| Painel Administrativo / Cozinha | `admin` | `admin123` |
+| Vitrine do Cliente | `cliente@uikfomi.com` ou cadastro instantâneo | `cliente123` para a conta demo |
+
+As contas demo são criadas apenas quando a tabela de usuários está vazia e são destinadas exclusivamente a desenvolvimento e avaliação, **não à produção**. O JAR disponível nesta Release foi empacotado em Linux e inclui os componentes nativos JavaFX para Linux.
+
 Projeto livre da **Ui K'fomi**, startup de Maranguape, Ceará, dedicada a soluções digitais para o setor de alimentação. Este repositório reúne o sistema integrado, incluindo os módulos de autenticação e agenda.
 
 Sistema desktop para uma salgaderia, com login único, vitrine de pedidos, agenda de contatos e painel administrativo de vendas e estoque. O projeto adota **Java 17**, **JavaFX 21**, **MySQL** com **JDBC puro**, pool HikariCP e arquitetura **MVC + Service + DAO**, sem ORM.
