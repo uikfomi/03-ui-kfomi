@@ -11,8 +11,8 @@ import java.util.Properties;
 /**
  * Utilitário para leitura e escrita da configuração MySQL em ~/.ui-kfomi/db.properties.
  * Ordem de prioridade para leitura:
- * 1. ~/.ui-kfomi/db.properties (configuração do usuário)
- * 2. Variáveis de ambiente (MYSQL_HOST, MYSQL_PORT, MYSQL_USER, MYSQL_PASSWORD, MYSQL_DATABASE)
+ * 1. Variáveis de ambiente (MYSQL_HOST, MYSQL_PORT, MYSQL_USER, MYSQL_PASSWORD, MYSQL_DATABASE)
+ * 2. ~/.ui-kfomi/db.properties (configuração do usuário)
  * 3. application.properties (recursos da aplicação)
  */
 public final class MySqlConfig {
@@ -37,14 +37,14 @@ public final class MySqlConfig {
      * @return Properties com url, user, password ou null se não houver configuração
      */
     public static Properties carregar() {
-        // 1. Tentar ~/.ui-kfomi/db.properties
-        Properties props = carregarArquivoUsuario();
+        // Credenciais explícitas de ambiente têm prioridade sobre configuração salva.
+        Properties props = carregarVariaveisAmbiente();
         if (props != null && temConfiguracaoValida(props)) {
             return props;
         }
 
-        // 2. Tentar variáveis de ambiente
-        props = carregarVariaveisAmbiente();
+        // 2. Tentar ~/.ui-kfomi/db.properties
+        props = carregarArquivoUsuario();
         if (props != null && temConfiguracaoValida(props)) {
             return props;
         }
@@ -79,9 +79,10 @@ public final class MySqlConfig {
         String password = System.getenv(ENV_PASSWORD);
         String database = System.getenv(ENV_DATABASE);
 
-        if (host == null || user == null) {
+        if (user == null || user.isBlank()) {
             return null;
         }
+        if (host == null || host.isBlank()) host = "localhost";
 
         Properties props = new Properties();
         int porta = port != null ? Integer.parseInt(port) : 3306;
@@ -166,30 +167,48 @@ public final class MySqlConfig {
      * Testa a conexão com o MySQL usando as propriedades fornecidas.
      * @return true se a conexão foi bem-sucedida
      */
-    public static boolean testarConexao(Properties props) {
-        if (props == null || !temConfiguracaoValida(props)) {
-            return false;
+    public static String urlComParametros(String url) {
+        if (url == null || !url.startsWith("jdbc:mysql://"))
+            throw new IllegalArgumentException("Informe uma URL JDBC MySQL válida");
+        return url.split("\\?", 2)[0] + DatabaseInitializer.PARAMETROS;
+    }
+
+    public static String nomeBanco(Properties props) {
+        java.net.URI uri = java.net.URI.create(props.getProperty("url").substring("jdbc:".length()));
+        String caminho = uri.getPath();
+        String banco = caminho == null ? "" : caminho.replaceFirst("^/", "");
+        if (!banco.matches("[a-zA-Z0-9_]{1,64}"))
+            throw new IllegalArgumentException("Nome de banco inválido");
+        return banco;
+    }
+
+    public static void verificarConexao(Properties props) throws Exception {
+        if (!temConfiguracaoValida(props)) throw new IllegalArgumentException("Configuração MySQL inválida");
+        String banco = nomeBanco(props);
+        Class.forName("com.mysql.cj.jdbc.Driver");
+        try (var servidor = java.sql.DriverManager.getConnection(DatabaseInitializer.urlServidor(props.getProperty("url")),
+                props.getProperty("user"), props.getProperty("password", ""));
+             var comando = servidor.createStatement()) {
+            comando.execute("CREATE DATABASE IF NOT EXISTS `" + banco + "` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
         }
-        try (var conexao = java.sql.DriverManager.getConnection(
-                props.getProperty("url") + "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Fortaleza",
-                props.getProperty("user"),
-                props.getProperty("password", ""))) {
-            return conexao.isValid(5);
+        try (var conexao = java.sql.DriverManager.getConnection(urlComParametros(props.getProperty("url")),
+                props.getProperty("user"), props.getProperty("password", ""))) {
+            if (!conexao.isValid(5)) throw new java.sql.SQLException("Conexão inválida");
+        }
+    }
+
+    public static boolean testarConexao(Properties props) {
+        try {
+            verificarConexao(props);
+            return true;
         } catch (Exception e) {
             return false;
         }
     }
 
-    /**
-     * Testa a conexão e inicializa o banco se bem-sucedida.
-     * @return true se conexão e inicialização funcionaram
-     */
     public static boolean testarEInicializar(Properties props) throws Exception {
-        if (!testarConexao(props)) {
-            return false;
-        }
-        // Usar a lógica existente do DatabaseInitializer
-        DatabaseInitializer.inicializarBanco(props, "salgaderia_db");
+        verificarConexao(props);
+        DatabaseInitializer.inicializarBanco(props, nomeBanco(props));
         return true;
     }
 

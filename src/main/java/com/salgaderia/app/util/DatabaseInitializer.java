@@ -14,8 +14,8 @@ import java.util.regex.Pattern;
 
 /** Cria o schema consolidado e dados de desenvolvimento quando necessário. */
 public final class DatabaseInitializer {
-    private static final String PARAMETROS =
-            "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Fortaleza";
+    static final String PARAMETROS =
+            "?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Fortaleza&characterEncoding=UTF-8";
 
     private DatabaseInitializer() { }
 

@@ -29,12 +29,15 @@ public final class ConnectionFactory {
         } catch (IOException e) {
             throw new IllegalStateException("Não foi possível ler a configuração do banco", e);
         }
+        Properties escolhida = MySqlConfig.carregar();
+        if (escolhida != null) propriedades = escolhida;
         String url = propriedades.getProperty("url");
         if (url == null || url.isBlank()) {
             throw new IllegalStateException("A URL do banco não foi configurada");
         }
         HikariConfig config = new HikariConfig();
-        config.setJdbcUrl(url);
+        config.setJdbcUrl(MySqlConfig.urlComParametros(url));
+        config.setDriverClassName("com.mysql.cj.jdbc.Driver");
         config.setUsername(propriedades.getProperty("user", ""));
         config.setPassword(propriedades.getProperty("password", ""));
         HikariDataSource dataSource = new HikariDataSource(config);

@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DatabaseInitializerTest {
     @Test void removeBancoEParametrosDaUrlConfigurada() {
-        assertEquals("jdbc:mysql://localhost:3306/?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Fortaleza",
+        assertEquals("jdbc:mysql://localhost:3306/?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Fortaleza&characterEncoding=UTF-8",
                 DatabaseInitializer.urlServidor("jdbc:mysql://localhost:3306/salgaderia_db?useSSL=true"));
     }
 

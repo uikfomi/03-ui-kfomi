@@ -141,7 +141,7 @@ public class MySqlAssistantController {
                 String autoridade = url.substring("jdbc:mysql://".length());
                 int idxBanco = autoridade.indexOf('/');
                 String hostPorta = idxBanco > 0 ? autoridade.substring(0, idxBanco) : autoridade;
-                String banco = idxBanco > 0 ? autoridade.substring(idxBanco + 1) : "salgaderia_db";
+                String banco = idxBanco > 0 ? autoridade.substring(idxBanco + 1).split("\\?", 2)[0] : "salgaderia_db";
 
                 int idxPorta = hostPorta.lastIndexOf(':');
                 if (idxPorta > 0) {
@@ -197,8 +197,9 @@ public class MySqlAssistantController {
 
         Task<Boolean> tarefa = new Task<>() {
             @Override
-            protected Boolean call() {
-                return MySqlConfig.testarConexao(props);
+            protected Boolean call() throws Exception {
+                MySqlConfig.verificarConexao(props);
+                return true;
             }
         };
 
@@ -478,8 +479,9 @@ public class MySqlAssistantController {
 
         Task<Boolean> tarefa = new Task<>() {
             @Override
-            protected Boolean call() {
-                return MySqlConfig.testarConexao(props);
+            protected Boolean call() throws Exception {
+                MySqlConfig.verificarConexao(props);
+                return true;
             }
         };
 
@@ -522,9 +524,7 @@ public class MySqlAssistantController {
             if (onSucesso != null) {
                 onSucesso.run();
             }
-            if (stage != null) {
-                stage.close();
-            }
+
         });
     }
 }

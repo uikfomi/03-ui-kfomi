@@ -42,7 +42,7 @@ public class Main extends Application {
 
         Task<Void> inicializacao = new Task<>() {
             @Override protected Void call() throws Exception {
-                DatabaseInitializer.inicializarBanco(config, "salgaderia_db");
+                DatabaseInitializer.inicializarBanco(config, MySqlConfig.nomeBanco(config));
                 return null;
             }
         };

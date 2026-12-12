@@ -1,6 +1,6 @@
 # Ui K'Fomi — Salgaderia Pro
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-v2.5.1-8b4513)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-v2.5.2-8b4513)
 ![Java](https://img.shields.io/badge/Java-17%2B-orange)
 ![JavaFX](https://img.shields.io/badge/JavaFX-21-blue)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1)
@@ -32,14 +32,14 @@ adiciona colunas ausentes, mas não corrige tipos ou restrições divergentes.
 
 ## 📦 Distribuição em JAR Executável (v2.5.0+)
 
-A partir da v2.5.0, o projeto gera um **fat JAR** (`ui-kfomi-2.5.1-fat.jar`) com todas as dependências incluídas, pronto para distribuição e execução direta:
+A partir da v2.5.0, o projeto gera um **fat JAR** (`ui-kfomi-2.5.2-fat.jar`) com todas as dependências incluídas, pronto para distribuição e execução direta:
 
 ```bash
 # Gerar o JAR executável
 ./mvnw clean package
 
 # Executar diretamente (requer Java 17+ no PATH)
-java -jar target/ui-kfomi-2.5.1-fat.jar
+java -jar target/ui-kfomi-2.5.2-fat.jar
 ```
 
 ### Assistente Interativo de Configuração MySQL
@@ -47,8 +47,8 @@ java -jar target/ui-kfomi-2.5.1-fat.jar
 Na primeira execução do JAR (ou se a conexão falhar), um **assistente visual** é exibido automaticamente antes do login:
 
 1. **Teste automático**: a aplicação tenta conectar usando, em ordem de prioridade:
+   - Variáveis de ambiente: `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE` (`MYSQL_USER` ativa esta configuração; host padrão: `localhost`)
    - `~/.ui-kfomi/db.properties` (configuração salva pelo usuário)
-   - Variáveis de ambiente: `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE`
    - `application.properties` (recursos da aplicação)
 
 2. **Se a conexão funcionar**: prossegue direto para a tela de login.
@@ -243,7 +243,7 @@ pix.cidade=MARANGUAPE
 # mercadopago.access.token=
 ```
 
-`ConnectionFactory` procura `database.local.properties` no **classpath** e, se ele não existir, usa `database.properties`. O arquivo local é ignorado pelo Git. O Maven copia recursos para `target/classes`; portanto, a configuração local pode também entrar em artefatos empacotados: **não distribua um build contendo credenciais**. Revise a configuração de recursos antes de qualquer distribuição.
+`ConnectionFactory` usa a configuração do assistente ou de ambiente quando disponível; caso contrário, procura `database.local.properties` no **classpath** e depois `database.properties`. O arquivo local é ignorado pelo Git e excluído dos JARs, embora seja copiado para `target/classes` para execução e testes locais.
 
 ### 4. Compilar e iniciar (desenvolvimento)
 
@@ -260,7 +260,7 @@ A partir da v2.5.0, o JAR executável inclui o assistente de configuração MySQ
 
 ```bash
 ./mvnw clean package
-java -jar target/ui-kfomi-2.5.1-fat.jar
+java -jar target/ui-kfomi-2.5.2-fat.jar
 ```
 
 Na primeira execução (ou se não houver configuração válida), o **Assistente de Configuração MySQL** guiará o usuário na conexão ou instalação do MySQL. A configuração escolhida é salva em `~/.ui-kfomi/db.properties` e reutilizada nas execuções seguintes.

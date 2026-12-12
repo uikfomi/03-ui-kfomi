@@ -74,6 +74,22 @@ class MySqlConfigTest {
     }
 
     @Test
+    void urlParametrosENomeBanco() {
+        String url = "jdbc:mysql://localhost:3306/meu_banco?useSSL=true";
+        assertEquals("jdbc:mysql://localhost:3306/meu_banco?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Fortaleza&characterEncoding=UTF-8", MySqlConfig.urlComParametros(url));
+        Properties props = new Properties();
+        props.setProperty("url", url);
+        assertEquals("meu_banco", MySqlConfig.nomeBanco(props));
+        props.setProperty("url", "jdbc:mysql://localhost:3306/banco-invalido");
+        assertThrows(IllegalArgumentException.class, () -> MySqlConfig.nomeBanco(props));
+    }
+
+    @Test
+    void driverMysqlDisponivel() throws Exception {
+        assertNotNull(Class.forName("com.mysql.cj.jdbc.Driver"));
+    }
+
+    @Test
     void caminhoConfigUsuario() {
         Path path = MySqlConfig.caminhoConfigUsuario();
         assertTrue(path.toString().endsWith(".ui-kfomi/db.properties"));
