@@ -1759,59 +1759,249 @@ public class ClienteVitrineController implements TelaAutenticada {
         tarefa.setOnFailed(e->{consultaPedidosEmAndamento=false;if(geracao==geracaoPedidos)exibir(mensagemPedidos,"Não foi possível atualizar seus pedidos. Verifique a conexão e tente novamente.");});iniciar(tarefa);
     }
     private Node cardPedido(Pedido pedido,long fila){
-        VBox card=new VBox(10);card.getStyleClass().add("pedido-card");
-        Label numero=new Label("Pedido #"+pedido.getId()+"  ·  "+pedido.getCriadoEm().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));numero.getStyleClass().add("pedido-titulo");
-        Label status=new Label(pedido.getStatus()==StatusPedido.PENDENTE?"Aguardando confirmação":pedido.getStatus().name());status.getStyleClass().addAll("status-pedido","status-"+pedido.getStatus().name().toLowerCase(Locale.ROOT));
-        Region espaco=new Region();HBox.setHgrow(espaco,Priority.ALWAYS);HBox topo=new HBox(8,numero,espaco,status);topo.setAlignment(Pos.CENTER_LEFT);card.getChildren().add(topo);
-        var etapa=EtapaCozinha.de(pedido.getStatus());
-        ProgressBar termometro=new ProgressBar(etapa.progresso());termometro.setMaxWidth(Double.MAX_VALUE);
-        boolean futuro=pedido.getAgendadoPara()!=null&&pedido.getAgendadoPara().isAfter(LocalDateTime.now());
-        String estimativa=etapa.aguardaCozinha()?(futuro?" · aguardando horário agendado":" · estimativa: "+(Math.max(1,Math.min(fila,100000))*5)+" min (fila atual)"):"";
-        if(pedido.getStatus()!=StatusPedido.CANCELADO&&pedido.getStatusPagamento()==StatusPagamento.AGUARDANDO_PIX)
-            card.getChildren().add(textoClube("Aguardando PIX · a cozinha ainda não recebeu este pedido."));
-        else if(pedido.getStatus()!=StatusPedido.CANCELADO&&pedido.getStatusPagamento()==StatusPagamento.AGUARDANDO_CARTAO)
-            card.getChildren().add(textoClube("Cartão App aguardando confirmação da loja. Fale com a loja para combinar o pagamento."));
-        else card.getChildren().addAll(new Label("🌡 Termômetro da Cozinha — "+etapa.mensagem(pedido.getTipoEntrega())+estimativa),termometro);
-        if(pedido.getStatus()==StatusPedido.SAIU_ENTREGA && pedido.getTipoEntrega()==TipoEntrega.ENTREGA){
-            Label banner=textoClube("🛵 Seu pedido saiu para entrega!"+(pedido.getNomeEntregador()==null?"":" Entregador: "+pedido.getNomeEntregador()));
-            banner.setId("entrega-em-rota-"+pedido.getId());banner.getStyleClass().add("entrega-em-rota");
-            banner.setMaxWidth(Double.MAX_VALUE);card.getChildren().add(banner);
+        // Cartão principal branco com cantos arredondados
+        VBox card = new VBox(12);
+        card.getStyleClass().add("pedido-card");
+        card.setPadding(new Insets(18));
+        card.setSpacing(12);
+
+        // ========== CABEÇALHO: Número/Data + Badge de Status ==========
+        Label numero = new Label("Pedido #" + pedido.getId() + "  ·  " + pedido.getCriadoEm().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
+        numero.getStyleClass().add("pedido-titulo");
+        numero.setWrapText(true);
+
+        // Badge/pílula de status colorida
+        Label statusBadge = criarBadgeStatus(pedido);
+
+        Region espaco = new Region();
+        HBox.setHgrow(espaco, Priority.ALWAYS);
+        HBox cabecalho = new HBox(12, numero, espaco, statusBadge);
+        cabecalho.setAlignment(Pos.CENTER_LEFT);
+        card.getChildren().add(cabecalho);
+
+        // ========== MENSAGENS DE ESTADO (PIX, Cartão, etc) ==========
+        if (pedido.getStatus() != StatusPedido.CANCELADO && pedido.getStatusPagamento() == StatusPagamento.AGUARDANDO_PIX) {
+            Label aviso = textoClube("⏳ Aguardando PIX · a cozinha ainda não recebeu este pedido.");
+            aviso.getStyleClass().add("pedido-aviso");
+            aviso.setWrapText(true);
+            card.getChildren().add(aviso);
+        } else if (pedido.getStatus() != StatusPedido.CANCELADO && pedido.getStatusPagamento() == StatusPagamento.AGUARDANDO_CARTAO) {
+            Label aviso = textoClube("💳 Cartão App aguardando confirmação da loja. Fale com a loja para combinar o pagamento.");
+            aviso.getStyleClass().add("pedido-aviso");
+            aviso.setWrapText(true);
+            card.getChildren().add(aviso);
+        } else {
+            // ========== TERMÔMETRO DA COZINHA (COMPACTO) ==========
+            var etapa = EtapaCozinha.de(pedido.getStatus());
+            ProgressBar termometro = new ProgressBar(etapa.progresso());
+            termometro.getStyleClass().add("pedido-termometro");
+            termometro.setMaxWidth(420);
+            termometro.setPrefWidth(420);
+            termometro.setPrefHeight(10);
+            termometro.setMaxHeight(10);
+
+            boolean futuro = pedido.getAgendadoPara() != null && pedido.getAgendadoPara().isAfter(LocalDateTime.now());
+            String estimativa = etapa.aguardaCozinha()
+                ? (futuro ? " · aguardando horário agendado" : " · estimativa: " + (Math.max(1, Math.min(fila, 100000)) * 5) + " min (fila atual)")
+                : "";
+
+            Label termometroLabel = new Label("🌡 Termômetro da Cozinha — " + etapa.mensagem(pedido.getTipoEntrega()) + estimativa);
+            termometroLabel.getStyleClass().add("pedido-termometro-label");
+            termometroLabel.setWrapText(true);
+
+            VBox termometroBox = new VBox(4, termometroLabel, termometro);
+            card.getChildren().add(termometroBox);
         }
-        if(pedido.getTempoEstimadoMin()!=null)card.getChildren().add(textoClube("Prazo estimado no pedido: " + pedido.getTempoEstimadoMin() + " min"));
-        if(pedido.getAgendadoPara()!=null)card.getChildren().add(new Label("Agendado: "+pedido.getAgendadoPara().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))));
-        Set<UUID> gruposExibidos=new HashSet<>();
-        for(PedidoItem item:pedido.getItens()){
-            PersonalizacaoItem grupo=item.getPersonalizacao();
-            if(grupo!=null&&gruposExibidos.add(grupo.grupo())){
-                Label personalizado=new Label(item.getObservacaoPersonalizada());personalizado.setWrapText(true);card.getChildren().add(personalizado);
+
+        // ========== BANNER DE ENTREGA EM ROTA ==========
+        if (pedido.getStatus() == StatusPedido.SAIU_ENTREGA && pedido.getTipoEntrega() == TipoEntrega.ENTREGA) {
+            Label banner = textoClube("🛵 Seu pedido saiu para entrega!" + (pedido.getNomeEntregador() == null ? "" : " Entregador: " + pedido.getNomeEntregador()));
+            banner.getStyleClass().add("entrega-em-rota");
+            banner.setId("entrega-em-rota-" + pedido.getId());
+            banner.setWrapText(true);
+            banner.setMaxWidth(Double.MAX_VALUE);
+            card.getChildren().add(banner);
+        }
+
+        // ========== INFORMAÇÕES ADICIONAIS ==========
+        if (pedido.getTempoEstimadoMin() != null) {
+            Label tempo = textoClube("Prazo estimado no pedido: " + pedido.getTempoEstimadoMin() + " min");
+            tempo.setWrapText(true);
+            card.getChildren().add(tempo);
+        }
+        if (pedido.getAgendadoPara() != null) {
+            Label agendado = new Label("Agendado: " + pedido.getAgendadoPara().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")));
+            agendado.getStyleClass().add("subtitle");
+            agendado.setWrapText(true);
+            card.getChildren().add(agendado);
+        }
+
+        // ========== ITENS DO PEDIDO ==========
+        Set<UUID> gruposExibidos = new HashSet<>();
+        for (PedidoItem item : pedido.getItens()) {
+            PersonalizacaoItem grupo = item.getPersonalizacao();
+            if (grupo != null && gruposExibidos.add(grupo.grupo())) {
+                Label personalizado = new Label(item.getObservacaoPersonalizada());
+                personalizado.setWrapText(true);
+                personalizado.getStyleClass().add("pedido-item-observacao");
+                card.getChildren().add(personalizado);
             }
-            if(grupo!=null&&grupo.tipo().caixa()&&pedido.getStatus()!=StatusPedido.ENTREGUE)continue;
-            Label descricao=new Label(item.getQuantidade().stripTrailingZeros().toPlainString()+" × "+item.getProduto().getNome()+"  ·  "+moeda(item.calcularSubtotal()));descricao.setWrapText(true);HBox.setHgrow(descricao,Priority.ALWAYS);
-            Button avaliar=new Button("Avaliar produto");avaliar.setId("avaliar-"+pedido.getId()+"-"+item.getProduto().getId());avaliar.getStyleClass().add("button-secondary");avaliar.setDisable(pedido.getStatus()!=StatusPedido.ENTREGUE);avaliar.setOnAction(e->avaliar(item.getProduto()));
-            VBox detalhes = new VBox(3, descricao); HBox.setHgrow(detalhes, Priority.ALWAYS);
-            if (!item.detalhesPreparo().isEmpty()) detalhes.getChildren().add(textoClube(item.detalhesPreparo()));
-            HBox linha=new HBox(8,detalhes,avaliar);linha.setAlignment(Pos.CENTER_LEFT);card.getChildren().add(linha);
+            if (grupo != null && grupo.tipo().caixa() && pedido.getStatus() != StatusPedido.ENTREGUE) continue;
+
+            Label descricao = new Label(item.getQuantidade().stripTrailingZeros().toPlainString() + " × " + item.getProduto().getNome() + "  ·  " + moeda(item.calcularSubtotal()));
+            descricao.setWrapText(true);
+            descricao.getStyleClass().add("pedido-item-descricao");
+            HBox.setHgrow(descricao, Priority.ALWAYS);
+
+            if (!item.detalhesPreparo().isEmpty()) {
+                Label detalhesPreparo = textoClube(item.detalhesPreparo());
+                detalhesPreparo.setWrapText(true);
+                detalhesPreparo.getStyleClass().add("pedido-item-detalhes");
+                VBox detalhesBox = new VBox(2, descricao, detalhesPreparo);
+                HBox.setHgrow(detalhesBox, Priority.ALWAYS);
+
+                Button avaliar = new Button("⭐ Avaliar");
+                avaliar.setId("avaliar-" + pedido.getId() + "-" + item.getProduto().getId());
+                avaliar.getStyleClass().addAll("button-secondary", "pedido-acao-btn");
+                avaliar.setDisable(pedido.getStatus() != StatusPedido.ENTREGUE);
+                avaliar.setOnAction(e -> avaliar(item.getProduto()));
+
+                HBox linha = new HBox(12, detalhesBox, avaliar);
+                linha.setAlignment(Pos.CENTER_LEFT);
+                card.getChildren().add(linha);
+            } else {
+                Button avaliar = new Button("⭐ Avaliar");
+                avaliar.setId("avaliar-" + pedido.getId() + "-" + item.getProduto().getId());
+                avaliar.getStyleClass().addAll("button-secondary", "pedido-acao-btn");
+                avaliar.setDisable(pedido.getStatus() != StatusPedido.ENTREGUE);
+                avaliar.setOnAction(e -> avaliar(item.getProduto()));
+
+                HBox linha = new HBox(12, descricao, avaliar);
+                linha.setAlignment(Pos.CENTER_LEFT);
+                HBox.setHgrow(descricao, Priority.ALWAYS);
+                card.getChildren().add(linha);
+            }
         }
-        Label totalPedido=new Label("Total: "+moeda(pedido.calcularTotal()));totalPedido.getStyleClass().add("produto-preco");
-        if(pedido.getTaxaEntrega().signum()>0)card.getChildren().add(textoClube("Taxa de entrega: "+moeda(pedido.getTaxaEntrega())));
-        if(pedido.getBrinde()!=null)card.getChildren().add(textoClube("Brinde: "+pedido.getBrinde()));
-        if(pedido.getStatusPagamento()==StatusPagamento.PAGO&&pedido.getStatus()!=StatusPedido.CANCELADO)
-            card.getChildren().add(textoClube(pedido.isPixDemonstracao()?"Pagamento simulado · nenhum PIX recebido.":"Pagamento confirmado."));
-        Button whatsappPedido=new Button("Acompanhar no WhatsApp");whatsappPedido.setId("whatsapp-pedido-"+pedido.getId());whatsappPedido.getStyleClass().add("button-secondary");whatsappPedido.setOnAction(e->abrirWhatsApp(pedido));
-        card.getChildren().addAll(totalPedido,whatsappPedido);
-        if(pedido.isRoletaLiberada()&&pedido.getStatus()!=StatusPedido.CANCELADO){
-            Button roleta=new Button(vip(pedido)?"Roleta VIP":"Roleta de Premiação");roleta.setId("roleta-"+pedido.getId());
-            roleta.setOnAction(e->abrirRoleta(pedido));card.getChildren().add(roleta);
+
+        // ========== RODAPÉ: Total + Botões de Ação ==========
+        HBox rodape = new HBox(16);
+        rodape.setAlignment(Pos.CENTER_LEFT);
+        rodape.getStyleClass().add("pedido-rodape");
+
+        Label totalPedido = new Label("Total: " + moeda(pedido.calcularTotal()));
+        totalPedido.getStyleClass().add("produto-preco");
+        totalPedido.getStyleClass().add("pedido-total");
+
+        Region espacoRodape = new Region();
+        HBox.setHgrow(espacoRodape, Priority.ALWAYS);
+
+        HBox botoesRodape = new HBox(10);
+        botoesRodape.setAlignment(Pos.CENTER_RIGHT);
+        botoesRodape.getStyleClass().add("pedido-botoes");
+
+        // Botão WhatsApp
+        Button whatsappPedido = new Button("💬 Acompanhar no WhatsApp");
+        whatsappPedido.setId("whatsapp-pedido-" + pedido.getId());
+        whatsappPedido.getStyleClass().addAll("button-secondary", "pedido-acao-btn");
+        whatsappPedido.setOnAction(e -> abrirWhatsApp(pedido));
+        botoesRodape.getChildren().add(whatsappPedido);
+
+        // Botão Roleta (se liberada)
+        if (pedido.isRoletaLiberada() && pedido.getStatus() != StatusPedido.CANCELADO) {
+            Button roleta = new Button(vip(pedido) ? "🎰 Roleta VIP" : "🎰 Roleta de Premiação");
+            roleta.setId("roleta-" + pedido.getId());
+            roleta.getStyleClass().addAll("button-secondary", "pedido-acao-btn");
+            roleta.setOnAction(e -> abrirRoleta(pedido));
+            botoesRodape.getChildren().add(roleta);
         }
-        if(pedido.getStatusPagamento()==StatusPagamento.AGUARDANDO_PIX&&pedido.getStatus()==StatusPedido.PENDENTE){
-            Button pix=new Button("Ver PIX do pedido");pix.setOnAction(e->{abrirPix(pedido);carregarPedidos();});card.getChildren().add(pix);
+
+        // Botão Ver PIX (se aguardando)
+        if (pedido.getStatusPagamento() == StatusPagamento.AGUARDANDO_PIX && pedido.getStatus() == StatusPedido.PENDENTE) {
+            Button pix = new Button("📱 Ver PIX do pedido");
+            pix.setId("pix-pedido-" + pedido.getId());
+            pix.getStyleClass().addAll("button-outline", "pedido-acao-btn");
+            pix.setOnAction(e -> { abrirPix(pedido); carregarPedidos(); });
+            botoesRodape.getChildren().add(pix);
         }
-        if (pedido.getStatus() == StatusPedido.PENDENTE && !(pedido.getFormaPagamento()==FormaPagamento.CARTAO_APP && pedido.getStatusPagamento()==StatusPagamento.PAGO)) {
-            Button cancelar = new Button("Cancelar Pedido"); cancelar.setId("cancelar-pedido-" + pedido.getId());
-            cancelar.getStyleClass().add("button-secondary"); cancelar.setOnAction(e -> cancelarPedido(pedido.getId()));
-            card.getChildren().add(cancelar);
+
+        // Botão Cancelar (se pendente e não pago via cartão app)
+        if (pedido.getStatus() == StatusPedido.PENDENTE && !(pedido.getFormaPagamento() == FormaPagamento.CARTAO_APP && pedido.getStatusPagamento() == StatusPagamento.PAGO)) {
+            Button cancelar = new Button("✖ Cancelar Pedido");
+            cancelar.setId("cancelar-pedido-" + pedido.getId());
+            cancelar.getStyleClass().addAll("button-outline", "pedido-acao-btn", "pedido-btn-cancelar");
+            cancelar.setOnAction(e -> cancelarPedido(pedido.getId()));
+            botoesRodape.getChildren().add(cancelar);
         }
+
+        rodape.getChildren().addAll(totalPedido, espacoRodape, botoesRodape);
+        card.getChildren().add(rodape);
+
+        // ========== EXTRAS: Taxa de entrega, Brinde, Status pagamento ==========
+        VBox extras = new VBox(6);
+        extras.setPadding(new Insets(8, 0, 0, 0));
+        if (pedido.getTaxaEntrega().signum() > 0) {
+            Label taxa = textoClube("Taxa de entrega: " + moeda(pedido.getTaxaEntrega()));
+            taxa.setWrapText(true);
+            extras.getChildren().add(taxa);
+        }
+        if (pedido.getBrinde() != null) {
+            Label brinde = textoClube("Brinde: " + pedido.getBrinde());
+            brinde.setWrapText(true);
+            extras.getChildren().add(brinde);
+        }
+        if (pedido.getStatusPagamento() == StatusPagamento.PAGO && pedido.getStatus() != StatusPedido.CANCELADO) {
+            Label pago = textoClube(pedido.isPixDemonstracao() ? "✅ Pagamento simulado · nenhum PIX recebido." : "✅ Pagamento confirmado.");
+            pago.setWrapText(true);
+            pago.getStyleClass().add("pedido-pago-confirmado");
+            extras.getChildren().add(pago);
+        }
+        if (!extras.getChildren().isEmpty()) {
+            card.getChildren().add(extras);
+        }
+
         return card;
+    }
+
+    /** Cria a badge/pílula de status colorida conforme o estado do pedido. */
+    private Label criarBadgeStatus(Pedido pedido) {
+        Label badge = new Label();
+        badge.getStyleClass().add("pedido-status-badge");
+        badge.setPadding(new Insets(4, 12, 4, 12));
+        badge.setMinWidth(110);
+        badge.setAlignment(Pos.CENTER);
+
+        String statusTexto;
+        StatusPedido status = pedido.getStatus();
+
+        if (status == StatusPedido.ENTREGUE) {
+            statusTexto = "✅ ENTREGUE";
+            badge.getStyleClass().add("status-entregue");
+        } else if (status == StatusPedido.PREPARANDO || status == StatusPedido.PRONTO) {
+            statusTexto = "👨‍🍳 " + status.name();
+            badge.getStyleClass().add("status-em-preparo");
+        } else if (status == StatusPedido.SAIU_ENTREGA) {
+            statusTexto = "🛵 SAIU P/ ENTREGA";
+            badge.getStyleClass().add("status-saiu-entrega");
+        } else if (status == StatusPedido.CANCELADO) {
+            statusTexto = "✖ CANCELADO";
+            badge.getStyleClass().add("status-cancelado");
+        } else if (status == StatusPedido.PENDENTE) {
+            if (pedido.getStatusPagamento() == StatusPagamento.AGUARDANDO_PIX) {
+                statusTexto = "⏳ AGUARDANDO PIX";
+                badge.getStyleClass().add("status-aguardando-pix");
+            } else if (pedido.getStatusPagamento() == StatusPagamento.AGUARDANDO_CARTAO) {
+                statusTexto = "💳 AGUARDANDO CARTÃO";
+                badge.getStyleClass().add("status-aguardando-cartao");
+            } else {
+                statusTexto = "⏳ PENDENTE";
+                badge.getStyleClass().add("status-pendente");
+            }
+        } else {
+            statusTexto = status.name();
+            badge.getStyleClass().add("status-desconhecido");
+        }
+        badge.setText(statusTexto);
+        return badge;
     }
     private void cancelarPedido(long id) {
         Alert confirmar = new Alert(Alert.AlertType.CONFIRMATION, "Cancelar o pedido #" + id + "?", ButtonType.CANCEL, ButtonType.OK);
