@@ -97,6 +97,11 @@ public class MySqlAssistantController {
     }
 
     @FXML
+    private void mostrarAvancado() {
+        mostrarConfiguracaoConexao();
+    }
+
+    @FXML
     private void mostrarInstalacao() {
         trocarTela(telaInstalacao);
         btnTestarNovamente.setDisable(true);

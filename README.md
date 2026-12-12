@@ -1,6 +1,6 @@
 # Ui K'Fomi — Salgaderia Pro
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-v2.5.0-8b4513)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-v2.5.1-8b4513)
 ![Java](https://img.shields.io/badge/Java-17%2B-orange)
 ![JavaFX](https://img.shields.io/badge/JavaFX-21-blue)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1)
@@ -32,14 +32,14 @@ adiciona colunas ausentes, mas não corrige tipos ou restrições divergentes.
 
 ## 📦 Distribuição em JAR Executável (v2.5.0+)
 
-A partir da v2.5.0, o projeto gera um **fat JAR** (`ui-kfomi-2.5.0-fat.jar`) com todas as dependências incluídas, pronto para distribuição e execução direta:
+A partir da v2.5.0, o projeto gera um **fat JAR** (`ui-kfomi-2.5.1-fat.jar`) com todas as dependências incluídas, pronto para distribuição e execução direta:
 
 ```bash
 # Gerar o JAR executável
 ./mvnw clean package
 
 # Executar diretamente (requer Java 17+ no PATH)
-java -jar target/ui-kfomi-2.5.0-fat.jar
+java -jar target/ui-kfomi-2.5.1-fat.jar
 ```
 
 ### Assistente Interativo de Configuração MySQL
@@ -260,7 +260,7 @@ A partir da v2.5.0, o JAR executável inclui o assistente de configuração MySQ
 
 ```bash
 ./mvnw clean package
-java -jar target/ui-kfomi-2.5.0-fat.jar
+java -jar target/ui-kfomi-2.5.1-fat.jar
 ```
 
 Na primeira execução (ou se não houver configuração válida), o **Assistente de Configuração MySQL** guiará o usuário na conexão ou instalação do MySQL. A configuração escolhida é salva em `~/.ui-kfomi/db.properties` e reutilizada nas execuções seguintes.

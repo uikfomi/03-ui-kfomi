@@ -6,3 +6,5 @@ database.local.properties
 /uploads/avaliacoes/*
 !/uploads/avaliacoes/.gitkeep
 referencia-professor/
+
+dependency-reduced-pom.xml
