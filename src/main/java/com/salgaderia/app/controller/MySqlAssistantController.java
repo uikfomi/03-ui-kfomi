@@ -390,35 +390,23 @@ public class MySqlAssistantController {
         return "❌ MySQL não parece estar instalado. Use o botão 'Instalar MySQL' para instalar via winget.";
     }
 
-    private String iniciarMac() throws IOException, InterruptedException {
-        // Tentar brew services
-        ProcessBuilder pb = new ProcessBuilder("brew", "services", "start", "mysql");
-        Process p = pb.start();
-        int exit = p.waitFor();
-        String output = new String(p.getInputStream().readAllBytes());
-
-        if (exit == 0) {
-            return "✅ Serviço MySQL iniciado via 'brew services start mysql'";
+    private String iniciarMac() throws InterruptedException {
+        String[][] comandos = {
+                {"brew", "services", "start", "mysql"},
+                {"/usr/local/mysql/support-files/mysql.server", "start"},
+                {"mysql.server", "start"}
+        };
+        for (String[] comando : comandos) {
+            try {
+                Process processo = new ProcessBuilder(comando).redirectErrorStream(true)
+                        .redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
+                if (processo.waitFor() == 0)
+                    return "✅ Serviço MySQL iniciado via " + String.join(" ", comando);
+            } catch (IOException ignored) {
+                // O comando pode não estar instalado; tenta o próximo.
+            }
         }
-
-        // Tentar mysql.server
-        pb = new ProcessBuilder("mysql.server", "start");
-        p = pb.start();
-        exit = p.waitFor();
-
-        if (exit == 0) {
-            return "✅ Serviço MySQL iniciado via 'mysql.server start'";
-        }
-
-        // Verificar se está instalado
-        pb = new ProcessBuilder("which", "mysqld");
-        p = pb.start();
-        p.waitFor();
-        if (p.exitValue() == 0) {
-            return "⚠️ MySQL instalado mas serviço não iniciou. Tente: brew services start mysql";
-        }
-
-        return "❌ MySQL não parece estar instalado. Use o botão 'Instalar MySQL' para instalar via Homebrew.";
+        return "⚠️ Não foi possível iniciar o MySQL. Use 'Instalar MySQL' para abrir o guia oficial.";
     }
 
     @FXML

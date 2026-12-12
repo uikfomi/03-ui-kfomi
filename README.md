@@ -1,6 +1,6 @@
 # Ui K'Fomi — Salgaderia Pro
 
-![Versão](https://img.shields.io/badge/vers%C3%A3o-v2.5.2-8b4513)
+![Versão](https://img.shields.io/badge/vers%C3%A3o-v2.5.3-8b4513)
 ![Java](https://img.shields.io/badge/Java-17%2B-orange)
 ![JavaFX](https://img.shields.io/badge/JavaFX-21-blue)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1)
@@ -8,10 +8,10 @@
 
 ## 🚀 Como Baixar e Testar o Executável (.jar) em 1 Passo
 
-1. [Baixe `ui-kfomi-2.5.2-fat.jar` na Release v2.5.2](https://github.com/uikfomi/03-ui-kfomi/releases/tag/v2.5.2). Com **Java 17 ou superior** instalado, abra um terminal na pasta do arquivo e execute:
+1. [Baixe `ui-kfomi-2.5.3-fat.jar` na Release v2.5.3](https://github.com/uikfomi/03-ui-kfomi/releases/tag/v2.5.3). Com **Java 17 ou superior** instalado, abra um terminal na pasta do arquivo e execute:
 
    ```bash
-   java -jar ui-kfomi-2.5.2-fat.jar
+   java -jar ui-kfomi-2.5.3-fat.jar
    ```
 
 O **Assistente Interativo de MySQL** aparece na primeira abertura quando não há conexão válida: informe os dados do servidor e use **Testar e Salvar**. Ele também pode tentar iniciar um serviço existente e orienta a instalação caso o MySQL ainda não esteja instalado; a instalação não é automática e pode exigir privilégios de administrador. Com MySQL 8+ acessível e um usuário com as permissões necessárias, a aplicação cria automaticamente o banco padrão `salgaderia_db` e suas **26 tabelas**.
@@ -21,7 +21,7 @@ O **Assistente Interativo de MySQL** aparece na primeira abertura quando não h�
 | Painel Administrativo / Cozinha | `admin` | `admin123` |
 | Vitrine do Cliente | `cliente@uikfomi.com` ou cadastro instantâneo | `cliente123` para a conta demo |
 
-As contas demo são criadas apenas quando a tabela de usuários está vazia e são destinadas exclusivamente a desenvolvimento e avaliação, **não à produção**. O JAR disponível nesta Release foi empacotado em Linux e inclui os componentes nativos JavaFX para Linux.
+As contas demo são criadas apenas quando a tabela de usuários está vazia e são destinadas exclusivamente a desenvolvimento e avaliação, **não à produção**. O JAR inclui componentes nativos JavaFX para **macOS Intel e Apple Silicon, Windows x64 e Linux x64**; use uma JVM de 64 bits correspondente ao sistema.
 
 Projeto livre da **Ui K'fomi**, startup de Maranguape, Ceará, dedicada a soluções digitais para o setor de alimentação. Este repositório reúne o sistema integrado, incluindo os módulos de autenticação e agenda.
 
@@ -49,14 +49,14 @@ adiciona colunas ausentes, mas não corrige tipos ou restrições divergentes.
 
 ## 📦 Distribuição em JAR Executável (v2.5.0+)
 
-A partir da v2.5.0, o projeto gera um **fat JAR** (`ui-kfomi-2.5.2-fat.jar`) com todas as dependências incluídas, pronto para distribuição e execução direta:
+A partir da v2.5.0, o projeto gera um **fat JAR** (`ui-kfomi-2.5.3-fat.jar`) com todas as dependências incluídas, pronto para distribuição e execução direta:
 
 ```bash
 # Gerar o JAR executável
 ./mvnw clean package
 
 # Executar diretamente (requer Java 17+ no PATH)
-java -jar target/ui-kfomi-2.5.2-fat.jar
+java -jar target/ui-kfomi-2.5.3-fat.jar
 ```
 
 ### Assistente Interativo de Configuração MySQL
@@ -277,7 +277,7 @@ A partir da v2.5.0, o JAR executável inclui o assistente de configuração MySQ
 
 ```bash
 ./mvnw clean package
-java -jar target/ui-kfomi-2.5.2-fat.jar
+java -jar target/ui-kfomi-2.5.3-fat.jar
 ```
 
 Na primeira execução (ou se não houver configuração válida), o **Assistente de Configuração MySQL** guiará o usuário na conexão ou instalação do MySQL. A configuração escolhida é salva em `~/.ui-kfomi/db.properties` e reutilizada nas execuções seguintes.
