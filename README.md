@@ -27,6 +27,16 @@ Projeto livre da **Ui K'fomi**, startup de Maranguape, Ceará, dedicada a soluç
 
 Sistema desktop para uma salgaderia, com login único, vitrine de pedidos, agenda de contatos e painel administrativo de vendas e estoque. O projeto adota **Java 17**, **JavaFX 21**, **MySQL** com **JDBC puro**, pool HikariCP e arquitetura **MVC + Service + DAO**, sem ORM.
 
+## Equipe
+
+| Integrante | Área | Atribuições |
+|---|---|---|
+| John | Front-end | Desenvolvimento das telas, integração com o backend e usabilidade |
+| Júlio | GitHub & Backend | Gestão do repositório, versionamento, integração e regras de negócio |
+| João | Backend | Lógica da aplicação, arquitetura do sistema e tela de login |
+| Luana | UI/UX Design | Identidade visual, prototipagem e experiência do usuário |
+| Arthur | Backend | Modelagem do banco de dados, criptografia e persistência de dados |
+
 ## Como Executar em 1 Comando
 
 Com Java 17+ e MySQL 8 em execução, configure previamente
